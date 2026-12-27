@@ -262,7 +262,7 @@ function pocket(b,i){
 const moving=()=>balls.some(b=>b.vx||b.vy||b.mag>0);
 
 /* ---------- ход игры ---------- */
-function shoot(a,p){if(S.phase!='aim')return;const c=cue();if(!c)return;S.phase='roll';S.shots--;chips=0;const fs=S.shots+1==maxS()+(S.rush?1:0);mult=1+S.heat*(1+has('dare'))+has('coll')*S.seen.length+(fs?3*has('start'):0);energy=eTop=Math.round(startE()*(brk?2:1)*(fs?1+has('start'):1));winds=rails=0;isBrk=brk;brk=false;first=null;preW=0;touched=new Set;tricks=[];events=0;rollT=0;shotPots=0;scratch=false;near=false;for(const b of balls){b.used=false;b.booms=0;b.shots=0;b.cd=0;b.hits=0;b.wl=0;b.by=null}c.vx=Math.cos(a)*1350*p;c.vy=Math.sin(a)*1350*p;c.glow=1;play('cue',{g:.35+.5*p,x:c.x});hud()}
+function shoot(a,p){if(S.phase!='aim')return;const c=cue();if(!c)return;S.phase='roll';S.shots--;inc('shots');chips=0;const fs=S.shots+1==maxS()+(S.rush?1:0);mult=1+S.heat*(1+has('dare'))+has('coll')*S.seen.length+(fs?3*has('start'):0);energy=eTop=Math.round(startE()*(brk?2:1)*(fs?1+has('start'):1));winds=rails=0;isBrk=brk;brk=false;first=null;preW=0;touched=new Set;tricks=[];events=0;rollT=0;shotPots=0;scratch=false;near=false;for(const b of balls){b.used=false;b.booms=0;b.shots=0;b.cd=0;b.hits=0;b.wl=0;b.by=null}c.vx=Math.cos(a)*1350*p;c.vy=Math.sin(a)*1350*p;c.glow=1;play('cue',{g:.35+.5*p,x:c.x});hud()}
 let note='';
 function endShot(){
  let got=chips*mult,plus='';if(has('last')&&S.shots<=0){got*=3;plus+=' Последний шанс: ×3.'}if(has('jack')&&shotPots>=3){got*=4;plus+=' Джекпот: ×4!'}for(const b of balls)b.vx=b.vy=0;
@@ -283,7 +283,7 @@ let runWas='';function keepRun(){const on=['aim','roll','card','shop','won','int
 function hud(){keepRun();const f=foe();$('who').textContent=f.n;$('goal').textContent=`${fmt(S.score)} / ${fmt(f.t)}`;$('gb').style.width=Math.min(100,S.score/f.t*100)+'%';$('rule').textContent=f.r||`Стол ${S.round+1}. ${LAYS[S.lay]?LAYS[S.lay][0]:'Обычные правила'}.`;$('pic').innerHTML=face(f.a);
  const m=maxS();$('shots').innerHTML=Array.from({length:m},(_,i)=>`<i class="${i<S.shots?'':'off'}"></i>`).join('');$('shots').setAttribute('aria-label','Осталось ударов: '+S.shots);
  const t=$('take');t.disabled=!(S.phase=='aim'&&S.pot>0);t.textContent=S.pot?'Забрать '+fmt(S.pot):'Забрать';
- $('pot').textContent=S.phase=='roll'?(S.pot?`На кону ${fmt(S.pot)}`:'Погнали!'):S.pot?(S.score+S.pot>=f.t?'Этого хватит для победы. Забирай!':`${note?note+' ':''}${S.heat?`Рискнёшь — начнёшь с ×${1+S.heat*(1+has('dare'))+has('coll')*S.seen.length}.`:''}`):note||(brk?'Разбой: энергии вдвое больше, трюки не считаются.':order?'Забей подсвеченный шар в подсвеченную лузу.':'Прямого удара нет. Попробуй от борта!');$('hud').classList.toggle('go',S.phase=='roll');live();fireSize()}
+ $('pot').textContent=S.phase=='roll'?(S.pot?`На кону ${fmt(S.pot)}`:'Погнали!'):S.pot?(S.score+S.pot>=f.t?'Этого хватит для победы. Забирай!':`${note?note+' ':''}${S.heat?`Рискнёшь — начнёшь с ×${1+S.heat*(1+has('dare'))+has('coll')*S.seen.length}.`:''}`):(P.st.shots||0)<4?'Тяни палец в любом месте экрана, не обязательно от шара.':note||(brk?'Разбой: энергии вдвое больше, трюки не считаются.':order?'Забей подсвеченный шар в подсвеченную лузу.':'Прямого удара нет. Попробуй от борта!');$('hud').classList.toggle('go',S.phase=='roll');live();fireSize()}
 /* ---------- огонь на множителе ---------- */
 // пороги множителя: искры, огонёк, пламя, синее, фиолетовое
 const FIRE=[[10,18,['#a8262b','#e2532f','#ffb03c']],[40,34,['#b3262a','#ff6a2e','#ffd263']],[200,52,['#d8301f','#ff8a2c','#fff0a0']],[2000,68,['#2b35c9','#3fa0ff','#dff8ff']],[5e4,84,['#7a1fd6','#ff48cf','#fff2ff']]];
@@ -512,12 +512,12 @@ function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  shake=Math.max(0,shake-dt*32);
  for(const p of fx){p.l-=dt*(p.s>40?.7:1.3);if(!p.ring&&!p.hold)p.y-=dt*32}fx=fx.filter(p=>p.l>0);
  for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*(p.g?1.1:2)}sparks=sparks.filter(p=>p.l>0);
- if(S.phase!='roll')slo=false;fireStep(dt);draw();requestAnimationFrame(frame)}
+ if(S.phase!='roll')slo=false;edgePow(dt);fireStep(dt);draw();requestAnimationFrame(frame)}
 
 /* ---------- справка ---------- */
 const li=(p,t,d)=>`<li>${p}<span><strong>${t}</strong><br>${d}</span></li>`;
 const HELP={
-goal:['Цель',()=>`<p>Обыграй хозяина стола: набери нужную сумму, пока не кончились удары.</p><ul class="how">${li(can('cue'),'Удар','Оттяни палец от цели и отпусти. Чем дальше тянешь, тем сильнее. Передумал — верни палец обратно. Чувствительность меняется в настройках, кнопка с ползунками. Там же можно начать новую игру.')}${li(can('coin'),'Забрать','Очки за удар лежат в банке. В счёт они идут, только когда нажмёшь «Забрать».')}${li(can('trail:fire'),'Рискнуть','Не забрал и бьёшь дальше? За каждый удар подряд с забитым шаром следующий начинается с множителем на 1 больше. Ничего не забил — всё сначала.')}${li(can('ball:classic'),'Осторожно, биток','Белый шар в лузе сжигает весь банк. После последнего удара банк забирается сам.')}${li(can('chip'),'Награда','После победы выбираешь карту усиления. Жетоны тратишь у «Чёрного хода» в этом забеге. Монеты копишь на скины.')}</ul>`],
+goal:['Цель',()=>`<p>Обыграй хозяина стола: набери нужную сумму, пока не кончились удары.</p><ul class="how">${li(can('cue'),'Удар','Поставь палец в любое место экрана, оттяни от цели и отпусти. Чем дальше тянешь, тем сильнее. Упёрся в край экрана — подержи палец там, и сила дорастёт. Передумал — верни палец в кружок. Чувствительность меняется в настройках, кнопка с ползунками. Там же можно начать новую игру.')}${li(can('coin'),'Забрать','Очки за удар лежат в банке. В счёт они идут, только когда нажмёшь «Забрать».')}${li(can('trail:fire'),'Рискнуть','Не забрал и бьёшь дальше? За каждый удар подряд с забитым шаром следующий начинается с множителем на 1 больше. Ничего не забил — всё сначала.')}${li(can('ball:classic'),'Осторожно, биток','Белый шар в лузе сжигает весь банк. После последнего удара банк забирается сам.')}${li(can('chip'),'Награда','После победы выбираешь карту усиления. Жетоны тратишь у «Чёрного хода» в этом забеге. Монеты копишь на скины.')}</ul>`],
 pts:['Очки',()=>`<p>Счёт за удар = <b>очки × множитель</b>. Чем больше множитель, тем сильнее он горит. Загорелись и очки — этого удара хватит, чтобы выиграть стол.</p><ul class="pts">${[['Шар в лузе','+100 и ×1,5'],['Заказ хозяина','×5'],['Трюк','от ×2 до ×5'],['Взрыв бомбы','+50'],['Пролёт сквозь призрака','+30'],['Стук шаров или отскок','+5'],['Отскок от борта-батута','+1 к множителю'],['Шар в зубастой лузе','множитель вдвое меньше']].map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><p>Стуки, отскоки и взрывы тратят энергию. Кончилась — шары быстро встают. Каждый забитый шар добавляет <b>14</b> энергии, так что реакцию надо кормить точными ударами.</p><p class="sm">Если шары стоят пирамидой, первый удар — разбой: энергии вдвое больше, но заказа и трюков нет.</p>`],
 tr:['Трюки',()=>`<p>Трюки перемножаются. Заказ и «Чисто» вместе дают ×${TK['Заказ']()*TK['Чисто']()}.</p><ul class="pts">${[['Заказ. Подсвеченный шар в подсвеченную лузу'],['Чисто. Биток задел только этот шар, и тот сразу упал в лузу'],['Дуплет. Шар после удара битка отскочил от борта и упал'],['От борта. Биток сначала коснулся борта, потом забил'],['Передача. Первый шар толкнул второй, и второй упал'],['Пара. Два шара за удар'],['Хет-трик. Три шара за удар'],['Чистка. Пять шаров за удар']].map(([a])=>{const[n,d]=a.split('. '),b=TK[n]();return`<li><span><strong>${n}</strong><br>${d}</span><b>×${b}</b></li>`}).join('')}</ul>`],
 cards:['Карты',()=>`<p>После каждого выигранного стола бери одну карту из трёх. Она работает до конца вечера, повторы складываются. У тебя: <b>${cardN()}</b>.</p><div class="perks">${Object.keys(CARDS).sort((a,b)=>(has(b)>0)-(has(a)>0)||CARDS[a][2]-CARDS[b][2]).map(k=>perk(k,'div',has(k)?'data-own':'')).join('')}</div>`],
@@ -530,7 +530,7 @@ const HM={cannon:'Луза стреляет шаром обратно, до дв
 let hTab='goal';
 function help(back){show(`<div class="row"><h2>Как играть</h2><button class="alt" id="x" aria-label="Закрыть справку">×</button></div><div class="tabs six">${Object.keys(HELP).map(k=>`<button class="${k==hTab?'':'alt'}" data-h="${k}" aria-pressed="${k==hTab}">${HELP[k][0]}</button>`).join('')}</div>${HELP[hTab][1]()}<button id="bk">${back==go?'Вернуться к столу':'Назад'}</button>`);
  for(const b of $('card').querySelectorAll('[data-h]'))b.onclick=()=>{hTab=b.dataset.h;help(back)};$('bk').onclick=$('x').onclick=back;$('card').querySelector(`[data-h=${hTab}]`).focus({preventScroll:true})}
-$('hp').onclick=()=>{if(S.phase=='aim'||S.phase=='roll'){aim=null;help(go)}};
+$('hp').onclick=()=>{if(S.phase=='aim'||S.phase=='roll'){aim=null;showPull();help(go)}};
 
 /* ---------- настройки ---------- */
 const SENS=[[.12,'Очень плавно','Для точных ударов. Прицел поворачивается еле-еле.'],[.28,'Плавно','Дрожь пальца почти не сбивает прицел.'],[.5,'Средне','Золотая середина.'],[.8,'Быстро','Прицел поворачивается почти вслед за пальцем.'],[1,'Без сглаживания','Прицел точно повторяет палец, как было раньше.']];
@@ -540,28 +540,34 @@ function sounds(back){show(`<div class="row"><h2>Звуки</h2><button class="a
  i.oninput=()=>{vol=i.value/100;mute=!vol;store.set('luza.vol',vol);store.set('luza.mute',mute?'1':'0');wake();setVol();up()};i.onchange=()=>play('trick',{g:.55});
  for(const b of $('card').querySelectorAll('[data-p]'))b.onclick=()=>{pack=b.dataset.p;store.set('luza.pack',pack);if(mute){mute=false;vol=vol||.8;store.set('luza.vol',vol);store.set('luza.mute','0');i.value=Math.round(vol*100);up()}wake();setVol();for(const q of $('card').querySelectorAll('[data-p]')){q.classList.toggle('on',q==b);q.setAttribute('aria-pressed',q==b)}demo()};
  $('bk').onclick=$('x').onclick=back}
-function restart(){wake();aim=null;S=fresh();intro();S.phase='aim';go();hud();play('card',{g:.7})}
-function settings(back){show(`<div class="row"><h2>Настройки</h2><button class="alt" id="x" aria-label="Закрыть настройки">×</button></div><label for="sens">Чувствительность прицела: <b id="sn"></b></label><input type="range" id="sens" min="0" max="4" step="1" value="${sens}"><p class="sm" id="sd" style="min-height:42px"></p><p>Тянешь назад — меняется сила. Ведёшь вбок — поворачивается кий. Быстрое движение вбок поворачивает его сразу далеко.</p><button class="alt" id="snd"></button><button class="alt" id="gx">Графика: ${gfx=='pix'?'пиксельная':'обычная'}</button>${window.buzzBtn?window.buzzBtn():''}${back==go?'<button class="red" id="ng">Новая игра</button>':''}<button id="bk">${back==go?'Вернуться к столу':'Назад'}</button>`);
+function restart(){wake();aim=null;showPull();S=fresh();intro();S.phase='aim';go();hud();play('card',{g:.7})}
+function settings(back){show(`<div class="row"><h2>Настройки</h2><button class="alt" id="x" aria-label="Закрыть настройки">×</button></div><label for="sens">Чувствительность прицела: <b id="sn"></b></label><input type="range" id="sens" min="0" max="4" step="1" value="${sens}"><p class="sm" id="sd" style="min-height:42px"></p><p>Тянуть можно с любого места экрана. Тянешь назад — меняется сила. Ведёшь вбок — поворачивается кий. Быстрое движение вбок поворачивает его сразу далеко.</p><button class="alt" id="snd"></button><button class="alt" id="gx">Графика: ${gfx=='pix'?'пиксельная':'обычная'}</button>${window.buzzBtn?window.buzzBtn():''}${back==go?'<button class="red" id="ng">Новая игра</button>':''}<button id="bk">${back==go?'Вернуться к столу':'Назад'}</button>`);
  const i=$('sens'),up=()=>{sens=+i.value;$('sn').textContent=SENS[sens][1];$('sd').textContent=SENS[sens][2];i.setAttribute('aria-valuetext',SENS[sens][1])},sn=()=>{$('snd').textContent='Звуки: '+(mute?'выключены':PACKS[pack].n)};
  up();sn();i.oninput=()=>{up();store.set('luza.sens',sens)};$('gx').onclick=()=>{setGfx(gfx=='pix'?'soft':'pix');settings(back)};$('snd').onclick=()=>sounds(()=>settings(back));
  // на первом столе терять нечего — начинаем сразу, дальше просим второе нажатие
  if(window.buzzWire)window.buzzWire();const ng=$('ng');if(ng)ng.onclick=()=>{if(S.round&&!ng.dataset.sure){ng.dataset.sure=1;ng.textContent='Точно? Карты и жетоны сгорят';return}restart()};$('bk').onclick=$('x').onclick=back}
-$('st').onclick=()=>{if(S.phase=='aim'||S.phase=='roll'){aim=null;settings(go)}};
+$('st').onclick=()=>{if(S.phase=='aim'||S.phase=='roll'){aim=null;showPull();settings(go)}};
 
 /* ---------- управление ---------- */
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // Сдвиг пальца делим на «вдоль кия» (сила) и «поперёк» (поворот). Пока палец в основном тянет назад, боковая дрожь гасится.
-function drag(e){if(!aim)return;const dx=aim.x-e.clientX,dy=aim.y-e.clientY,l=Math.hypot(dx,dy),was=aim.on;aim.on=l>14;if(!aim.on)return;
- const T=Math.atan2(dy,dx),now=e.timeStamp,k=SENS[sens][0];pow=Math.min(1,.12+(l-14)/130);
+function drag(e){if(!aim)return;const dx=aim.x-e.clientX,dy=aim.y-e.clientY,l=Math.hypot(dx,dy),was=aim.on;aim.on=l>14;aim.cx=e.clientX;aim.cy=e.clientY;aim.edge=e.clientX<10||e.clientX>innerWidth-10||e.clientY<10||e.clientY>innerHeight-10;if(!aim.on)return showPull();
+ const T=Math.atan2(dy,dx),now=e.timeStamp,k=SENS[sens][0];aim.base=.12+(l-14)/130;pow=Math.min(1,aim.base+aim.ex);
  if(!was||l<26||k==1)ang=T;
  else{const d=wrap(T-aim.t),side=Math.abs(d)*l,pull=Math.abs(l-aim.l);aim.s=aim.s*.75+side;aim.p=aim.p*.75+pull;
   const turn=aim.s/(aim.s+aim.p+.01),gate=Math.min(1,Math.max(0,(turn-.3)/.4)),v=side/Math.max(4,now-aim.n),fast=Math.min(1,Math.max(0,(v-.45)/.9));
   ang+=d*gate*(k+(1-k)*fast)}
- aim.t=T;aim.l=l;aim.n=now}
-cv.addEventListener('pointerdown',e=>{if(S.phase!='aim')return;e.preventDefault();wake();keys=false;aim={x:e.clientX,y:e.clientY,on:false,t:0,l:0,n:0,s:0,p:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener('pointermove',drag);
-cv.addEventListener('pointerup',()=>{const a=aim;aim=null;if(a&&a.on)shoot(ang,pow)});
-cv.addEventListener('pointercancel',()=>aim=null);
+ aim.t=T;aim.l=l;aim.n=now;showPull()}
+// палец упёрся в край экрана — сила продолжает расти, пока он там; отвёл от края — вернулась к обычной
+function edgePow(dt){if(!aim||!aim.on)return;const was=aim.ex;aim.ex=aim.edge?Math.min(1,aim.ex+dt*.8):Math.max(0,aim.ex-dt*2.5);if(aim.ex!=was){pow=Math.min(1,aim.base+aim.ex);showPull()}}
+// кружок там, где палец начал, и линия к пальцу: видно, что шар трогать не нужно
+function showPull(){const p=$('pull');if(!aim||S.phase!='aim'){p.hidden=true;return}p.hidden=false;const dx=aim.cx-aim.x,dy=aim.cy-aim.y;p.style.transform=`translate(${aim.x}px,${aim.y}px)`;p.style.setProperty('--c',aim.on?(pow>.8?'#ff6a4a':'#ffd263'):'#fff6e0');const l=p.lastElementChild;l.style.width=Math.max(0,Math.hypot(dx,dy)-22)+'px';l.style.transform=`rotate(${Math.atan2(dy,dx)}rad) translate(22px,-50%)`}
+
+const app=$('app');
+app.addEventListener('pointerdown',e=>{if(S.phase!='aim'||aim||e.button||e.target.closest('button'))return;e.preventDefault();wake();keys=false;cv.focus({preventScroll:true});aim={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,id:e.pointerId,on:false,t:0,l:0,n:0,s:0,p:0,ex:0,base:0,edge:false};try{app.setPointerCapture(e.pointerId)}catch(_){}showPull()});
+app.addEventListener('pointermove',e=>{if(aim&&e.pointerId==aim.id)drag(e)});
+app.addEventListener('pointerup',e=>{if(!aim||e.pointerId!=aim.id)return;const a=aim;aim=null;showPull();if(a.on)shoot(ang,pow)});
+app.addEventListener('pointercancel',e=>{if(aim&&e.pointerId==aim.id){aim=null;showPull()}});
 cv.addEventListener('keydown',e=>{if(S.phase!='aim')return;const k=e.key,s=e.shiftKey?.005:.03;if(k=='ArrowLeft')ang-=s;else if(k=='ArrowRight')ang+=s;else if(k=='ArrowUp')pow=Math.min(1,pow+.05);else if(k=='ArrowDown')pow=Math.max(.12,pow-.05);else if(k==' '){e.preventDefault();wake();keys=false;return shoot(ang,pow)}else return;e.preventDefault();keys=true});
 const ro=new ResizeObserver(()=>{paint();fireSize()});ro.observe($('tb'));
 function start(d){document.documentElement.classList.toggle('soft',gfx=='soft');if(d&&d.S&&d.S.deck&&!['menu','over'].includes(d.S.phase)){S={...fresh(),...d.S};if(S.phase=='card'&&S.pick){table();hud();cards()}else if(S.phase=='shop'){table();hud();shop()}else if(S.phase=='won'||S.phase=='intro'){if(S.phase=='won'){table();hud();won()}else intro()}else{table();S.phase='aim';if(S.shots<=0)S.shots=1;hud();go()}}else{table();hud();menu()}requestAnimationFrame(frame);if(document.fonts)document.fonts.load('20px "Press Start 2P"','×+0').catch(()=>{})}
