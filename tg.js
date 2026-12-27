@@ -1,0 +1,33 @@
+// Связка игры с Telegram. Вне Telegram всё это молча отключается, и игра работает как обычный сайт.
+"use strict";
+const TG=window.Telegram&&window.Telegram.WebApp;
+const inTG=!!(TG&&TG.platform&&TG.platform!=='unknown');
+const since=v=>inTG&&TG.isVersionAtLeast(v);
+const tgTry=f=>{try{return f()}catch(e){console.warn('telegram',e)}};
+// что храним в облаке Telegram: монеты и скины, рекорд, настройки, незаконченный забег
+const CLOUD=['luza.profile','luza.best','luza.run','luza.gfx','luza.pack','luza.sens','luza.vol','luza.mute','luza.ts'];
+const cloudKey=k=>k.replace('.','_'),ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const cloudOn=since('6.9')&&!!TG.CloudStorage;
+const dirty=new Set;let cloudT=0,cloudReady=false;
+function flush(){clearTimeout(cloudT);cloudT=0;if(!cloudOn||!cloudReady||!dirty.size)return;ls.set('luza.ts',Date.now());dirty.add('luza.ts');
+ for(const k of dirty){const v=ls.get(k);if(v!=null&&v.length<=4096)tgTry(()=>TG.CloudStorage.setItem(cloudKey(k),v,()=>{}))}dirty.clear()}
+// игра зовёт это при каждом сохранении; в облако отправляем пачкой, не чаще раза в полторы секунды
+window.onStore=k=>{if(CLOUD.includes(k)){dirty.add(k);if(!cloudT)cloudT=setTimeout(flush,1500)}};
+// перед стартом игры берём из облака то, что новее, чем на этом устройстве
+const hydrate=()=>new Promise(done=>{if(!cloudOn){cloudReady=true;return done()}let over=false;const end=()=>{if(!over){over=true;done()}};setTimeout(end,1800);
+ tgTry(()=>TG.CloudStorage.getItems(CLOUD.map(cloudKey),(err,r)=>{if(over)return;cloudReady=!err;if(!err&&r){const c=+r.luza_ts||0,l=+ls.get('luza.ts')||0;if(c>l)for(const k of CLOUD){const v=r[cloudKey(k)];if(v)ls.set(k,v)}else if(ls.get('luza.profile'))for(const k of CLOUD)dirty.add(k),window.onStore('luza.ts')}end()}))});
+// вибрация
+let buzz=ls.get('luza.buzz')!='0',lastBuzz=0;const canBuzz=since('6.1')&&!!TG.HapticFeedback&&/android|ios/.test(TG.platform);
+const FEEL={cue:'medium',pocket:'medium',boom:'heavy',hit:'light',pop:'light',chips:'light',card:'light'};
+window.onSfx=(name,g)=>{if(!canBuzz||!buzz)return;const t=performance.now();if(name=='bad')return tgTry(()=>TG.HapticFeedback.notificationOccurred('error'));if(name=='trick')return tgTry(()=>TG.HapticFeedback.notificationOccurred('success'));
+ const f=FEEL[name];if(!f||name=='hit'&&g<.3)return;if(t-lastBuzz<(name=='hit'?70:25))return;lastBuzz=t;tgTry(()=>TG.HapticFeedback.impactOccurred(f))};
+window.buzzBtn=()=>canBuzz?`<button class="alt" id="bz">Вибрация: ${buzz?'включена':'выключена'}</button>`:'';
+window.buzzWire=()=>{const b=document.getElementById('bz');if(b)b.onclick=()=>{buzz=!buzz;ls.set('luza.buzz',buzz?'1':'0');b.textContent='Вибрация: '+(buzz?'включена':'выключена');window.onSfx('boom',1)}};
+if(inTG){tgTry(()=>TG.ready());tgTry(()=>TG.expand());
+ // без этого жест «оттянуть кий вниз» сворачивает приложение
+ if(since('7.7'))tgTry(()=>TG.disableVerticalSwipes());
+ if(since('6.1')){tgTry(()=>TG.setHeaderColor('#2b1013'));tgTry(()=>TG.setBackgroundColor('#1a090b'))}
+ if(since('7.10'))tgTry(()=>TG.setBottomBarColor('#1a090b'));
+ document.documentElement.classList.add('tg')}
+addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
+hydrate().then(()=>{const s=document.createElement('script');s.src='game.js';document.body.append(s)});
