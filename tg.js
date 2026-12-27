@@ -30,4 +30,4 @@ if(inTG){tgTry(()=>TG.ready());tgTry(()=>TG.expand());
  if(since('7.10'))tgTry(()=>TG.setBottomBarColor('#1a090b'));
  document.documentElement.classList.add('tg')}
 addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
-hydrate().then(()=>{const s=document.createElement('script');s.src='game.js';document.body.append(s)});
+hydrate().then(()=>{const s=document.createElement('script');s.src='game.js?v='+(window.VER||'');document.body.append(s)});
