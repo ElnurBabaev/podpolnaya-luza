@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i),W=360,H=540,RL=32,R=11,cv=$('cv'),cx=cv.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
-const fmt=n=>{n=Math.round(n);const f=(v,s)=>v.toLocaleString('ru',{maximumFractionDigits:v<100?1:0})+' '+s;return n>=1e18?n.toExponential(1).replace('.',',').replace('e+','·10^'):n>=1e15?f(n/1e15,'квдрлн'):n>=1e12?f(n/1e12,'трлн'):n>=1e9?f(n/1e9,'млрд'):n>=1e6?f(n/1e6,'млн'):n.toLocaleString('ru')};
+const fmt=n=>{n=Math.round(n);const f=(v,s)=>v.toLocaleString('ru',{maximumFractionDigits:v<100?1:0})+' '+s;if(n>=1e36)return n.toExponential(1).replace('.',',').replace('e+','·10^');for(const[v,s]of[[1e33,'децлн'],[1e30,'нонлн'],[1e27,'октлн'],[1e24,'септлн'],[1e21,'секстлн'],[1e18,'квнтлн']])if(n>=v)return f(n/v,s);return n>=1e15?f(n/1e15,'квдрлн'):n>=1e12?f(n/1e12,'трлн'):n>=1e9?f(n/1e9,'млрд'):n>=1e6?f(n/1e6,'млн'):n.toLocaleString('ru')};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}if(window.onStore)window.onStore(k)}};
 
 /* ---------- соперники ---------- */
@@ -19,25 +19,31 @@ art.rat=coat('#17121c','#ffd263')+`<circle cx="20" cy="40" r="15" fill="#6f6672"
 const FACE={},svg=(k,x)=>`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 100 100"${gfx=='pix'||x?' shape-rendering="crispEdges"':''}>${art[k]}</svg>`;
 const face=k=>gfx=='pix'&&FACE[k]?`<img src="${FACE[k]}" alt="">`:svg(k);
 const faces=()=>Promise.all([...Object.keys(art),...Object.keys(CARDS).map(k=>'c:'+k)].map(k=>new Promise(ok=>{const cd=k[1]==':',z=cd?24:40;const i=new Image;i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(i,0,0,z,z);FACE[k]=c.toDataURL()}catch(e){}ok()};i.onerror=ok;i.src='data:image/svg+xml,'+encodeURIComponent(cd?`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 48 48" shape-rendering="crispEdges">${CARDS[k.slice(2)][5]}</svg>`:svg(k,1))})));
-const TGT=[1800,5000,11000,38000,150000,500000],KT=1e9;
+const TGT=[1800,5000,13000,50000,250000,2000000],TGT2=[1e9,5e11,1e14,5e16,2e18,5e18],KT=1e9;
 const FOES=[
-{n:'Тётя Роза',a:'owl',s:'Новенький? Садись, милый. Проиграешь — помоешь стаканы.',t:TGT[0]},
-{n:'Енот Шнурок',a:'coon',s:'Шары не краденые. Почти все.',t:TGT[1]},
-{n:'Боцман Крен',a:'walrus',s:'Стол ровный! Это бар качает.',t:TGT[2],b:'tilt',r:'Стол наклонён: шары сносит по стрелке.'},
-{n:'Лиса Фишка',a:'fox',s:'Рискни. Ну рискни же. Я никому не скажу.',t:TGT[3]},
-{n:'Крот Потёмкин',a:'mole',s:'Свет — для слабаков. Играем на слух.',t:TGT[4],b:'dark',r:'Света нет: шары видно, только пока их бьют.'},
-{n:'Дядя Жор',a:'toad',s:'Одна луза моя. Что упало, то съел.',t:TGT[5],b:'eat',r:'Зубастая луза режет множитель вдвое.'}];
+{n:'Тётя Роза',a:'owl',s:'Новенький? Садись, милый. Проиграешь — помоешь стаканы.',t:TGT[0],b:'short',r:['','Подсматривает: прицел не показывает отскоки.','Сбивает с толку: прицел совсем короткий.']},
+{n:'Енот Шнурок',a:'coon',s:'Шары не краденые. Почти все.',t:TGT[1],b:'steal',r:['После каждого удара крадёт со стола 1 шар.','После каждого удара крадёт 2 шара.','После каждого удара крадёт 3 шара.']},
+{n:'Боцман Крен',a:'walrus',s:'Стол ровный! Это бар качает.',t:TGT[2],b:'tilt',r:['Стол наклонён: шары сносит по стрелке.','Качка сильнее: шары сильно сносит по стрелке.','Шторм! Держись: сносит всё, что катится.']},
+{n:'Лиса Фишка',a:'fox',s:'Рискни. Ну рискни же. Я никому не скажу.',t:TGT[3],b:'bet',r:['Ставка: банк отдаст только после 2 ударов.','Ставка: банк отдаст только после 3 ударов.','Ставка: банк отдаст только после 4 ударов.']},
+{n:'Крот Потёмкин',a:'mole',s:'Свет — для слабаков. Играем на слух.',t:TGT[4],b:'dark',r:['Света нет: шары видно, только пока их бьют.','Совсем темно: видно только у самого битка.','Хоть глаз выколи: видно только заказ.']},
+{n:'Дядя Жор',a:'toad',s:'Одна луза моя. Что упало, то съел.',t:TGT[5],b:'eat',r:['Зубастая луза режет множитель вдвое.','Две зубастые лузы режут множитель вдвое.','Три зубастые лузы режут множитель вдвое.']}];
 const KING={n:'Дон Крысон',a:'rat',s:'Шестерых обыграл? Они мне кии натирают.',t:KT,ir:'Каждый удар правило новое: то стол кренится, то гаснет свет, то луза отращивает зубы.'};
 // хозяин подполья садится седьмым, если на стене славы висят все шесть суперкарт; счёт кругов дальше сдвигается на один стол
 const kingNow=()=>!!S.kg&&S.round==6,turn=()=>S.round-(S.kg&&S.round>6?1:0);
-const foe=()=>{if(kingNow())return{...KING,b:S.kb,r:FOES.find(f=>f.b==S.kb).r};const q=turn(),f=FOES[q%6],c=q/6|0;return{...f,t:Math.round(f.t*Math.pow(1000,c))}};
+const foe=()=>{if(kingNow())return{...KING,lv:0,b:S.kb,r:FOES.find(f=>f.b==S.kb).r[0]};const q=turn(),f=FOES[q%6],c=q/6|0,lv=Math.min(2,c);return{...f,c,lv,b:f.r[lv]?f.b:'',r:f.r[lv],t:c?TGT2[q%6]*Math.pow(1e18,c-1):f.t}};
+// зубастые лузы: в первом круге одна, потом две и три
+const eats=i=>{const f=foe();return f.b=='eat'&&(S.eat==i||f.lv>0&&i==1-S.eat||f.lv>1&&i==2+S.eat)};
+// промах сжигает часть банка: на первом столе ничего, дальше четверть, треть, половину
+const missQ=()=>S.round<1?null:kingNow()?[1/3,'треть']:[[.25,'четверть'],[1/3,'треть'],[.5,'половину']][foe().lv];
+// у Лисы банк заперт, пока не сделано нужное число ударов; после последнего удара он отдаётся всегда
+const held=()=>{const f=foe();return f.b=='bet'&&S.shots>0?Math.max(0,2+f.lv-(S.bs||0)):0};
 const newRule=()=>{S.kb=pick(['tilt','dark','eat'].filter(b=>b!=S.kb))};
 
 /* ---------- шары и товары ---------- */
 const BALL={plain:['Обычный шар','Ещё один шар, который можно забить.',2],bomb:['Бомба','От удара взрывается и расшвыривает соседей.',4],doll:['Матрёшка','От сильного удара распадается на две, а те ещё на две.',5],magnet:['Магнит','Задели — стягивает всех к себе.',4],ghost:['Призрак','Сквозь него пролетают, а он летит следом. +30.',3]};
 const MOD={spring:['Борт-батут','Один борт бьёт сильнее и даёт +1 к множителю за отскок.',4,4],cannon:['Луза-пушка','Одна луза стреляет шаром обратно. Даже битком!',5,6],oil:['Масло','Шары катятся заметно дольше.',4,3],energy:['Вторая смена','+10 энергии на старте каждого удара.',4,6],cue:['Запасной кий','+1 удар за каждым столом.',6,3]};
 let lastLay=store.get('luza.lay')||'';
-const fresh=()=>({round:0,money:0,deck:['plain','plain','plain','plain','plain','bomb','doll'],mods:{spring:0,cannon:0,oil:0,energy:0,cue:0},score:0,shots:6,pot:0,heat:0,phase:'menu',tilt:0,eat:0,offers:[],cards:{},fused:{},used:0,hole:-1,pick:null,msg:'',lay:lastLay,fst:true,seen:[],rush:false,safe:false,swept:false,kg:0,kb:'tilt'});
+const fresh=()=>({round:0,money:0,deck:['plain','plain','plain','plain','plain','bomb','doll'],mods:{spring:0,cannon:0,oil:0,energy:0,cue:0},score:0,shots:6,pot:0,heat:0,phase:'menu',tilt:0,eat:0,offers:[],cards:{},fused:{},used:0,hole:-1,pick:null,msg:'',lay:lastLay,fst:true,seen:[],rush:false,safe:false,swept:false,kg:0,kb:'tilt',bs:0});
 let S=fresh(),balls=[],fx=[],sparks=[],chips=0,mult=1,energy=0,events=0,rollT=0,shake=0,shotPots=0,aim=null,ang=-Math.PI/2,pow=.7,keys=false,scratch=false,near=false,best=+store.get('luza.best')||0;
 const maxS=()=>6+S.mods.cue-has('allin');let eTop=24;
 const POCK=[[-3,-3,25],[W+3,-3,25],[-3,H+3,25],[W+3,H+3,25],[-9,H/2,23],[W+9,H/2,23]];
@@ -91,14 +97,14 @@ const startE=()=>24+10*S.mods.energy;
 const clear=(x0,y0,x1,y1,pad,skip)=>{const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1;return!balls.some(b=>{if(skip.includes(b)||b.k=='ghost')return false;const t=((b.x-x0)*dx+(b.y-y0)*dy)/L;if(t<0||t>L)return false;return Math.abs((b.x-x0)*dy-(b.y-y0)*dx)/L<b.r+pad-.5})};
 // Все прямые удары, которые можно сыграть: какой шар, в какую лузу, под каким углом бить
 function plays(){const c=cue(),out=[];if(!c)return out;
- for(const b of balls){if(b.k=='cue'||b.k=='ghost')continue;for(let i=0;i<6;i++){if(foe().b=='eat'&&S.eat==i)continue;const p=POCK[i],px=Math.max(4,Math.min(W-4,p[0])),py=Math.max(4,Math.min(H-4,p[1])),dx=px-b.x,dy=py-b.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;if(i>3&&Math.abs(ux)<.5)continue;
+ for(const b of balls){if(b.k=='cue'||b.k=='ghost')continue;for(let i=0;i<6;i++){if(eats(i))continue;const p=POCK[i],px=Math.max(4,Math.min(W-4,p[0])),py=Math.max(4,Math.min(H-4,p[1])),dx=px-b.x,dy=py-b.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;if(i>3&&Math.abs(ux)<.5)continue;
   const gx=b.x-ux*(b.r+R),gy=b.y-uy*(b.r+R);if(gx<R||gx>W-R||gy<R||gy>H-R)continue;const ex=gx-c.x,ey=gy-c.y,e=Math.hypot(ex,ey)||1,cos=(ex*ux+ey*uy)/e;if(cos<.5)continue;
   if(!clear(b.x,b.y,px,py,b.r,[b,c])||!clear(c.x,c.y,gx,gy,R,[b,c]))continue;out.push({b,p:i,a:Math.atan2(ey,ex),e:(d+e*.6)/cos})}}
  return out.sort((a,b)=>a.e-b.e)}
 const orders=()=>[order,order2];
 function newOrder(){order=order2=null;S.hole=-1;for(const b of balls)b.ord=0;const all=brk?[]:plays();
  if(all.length){const o=pick(all.slice(0,5));o.b.ord=1;order={b:o.b,p:o.p,id:1};if(has('client')){const q=all.filter(x=>x.b!=o.b).slice(0,5);if(q.length){const z=pick(q);z.b.ord=2;order2={b:z.b,p:z.p,id:2}}}}
- if(has('hole'))S.hole=order?order.p:pick([0,1,2,3].filter(i=>!(foe().b=='eat'&&S.eat==i)))}
+ if(has('hole'))S.hole=order?order.p:pick([0,1,2,3].filter(i=>!eats(i)))}
 const TK={'Заказ':()=>5+3*has('tip'),'Чисто':()=>2+2*has('clean'),'Дуплет':()=>3+3*has('dup'),'От борта':()=>3+5*has('ric'),'Передача':()=>3+6*has('team'),'Пара':()=>2,'Хет-трик':()=>3,'Чистка':()=>5,'Король':()=>10};
 function trick(n){const k=TK[n]();mult=Math.ceil(mult*k);chips+=50*has('show');if(!S.seen.includes(n))S.seen.push(n);if(n=='Заказ'&&(S.rush|0)<(has('client')?3:has('rush'))){S.rush=(S.rush|0)+1;S.shots++;pop(W/2,H*.3,'+1 удар','#bfe8ff',26)}tricks.push(n);inc('t:'+n);fx.push({x:W/2,y:H*.36+34*((tricks.length-1)%5),t:n+' ×'+k,c:n=='Заказ'?'#ffd263':'#8df0c0',s:n=='Заказ'?34:28,l:1.6,hold:1});sTrick(tricks.length-1)}
 function judge(b,i){ // шар b упал в лузу i
@@ -255,7 +261,7 @@ function step(dt){
  const dead=energy<=0||rollT>18+8*has('engine'),fr=(dead?1500:230)*Math.pow(.68,S.mods.oil),drag=Math.pow(dead?.05:.68,dt*Math.pow(.7,S.mods.oil)),f=foe();
  for(const b of balls){
   let v=Math.hypot(b.vx,b.vy);
-  if(f.b=='tilt'&&v>25&&!dead&&!sits(b)){b.vx+=Math.cos(S.tilt)*170*dt;b.vy+=Math.sin(S.tilt)*170*dt;v=Math.hypot(b.vx,b.vy)}
+  if(f.b=='tilt'&&v>25&&!dead&&!sits(b)){b.vx+=Math.cos(S.tilt)*170*(1+.7*f.lv)*dt;b.vy+=Math.sin(S.tilt)*170*(1+.7*f.lv)*dt;v=Math.hypot(b.vx,b.vy)}
   if(v>0){const n=Math.min(1500,Math.max(0,v-fr*dt)*drag)*(sits(b)?Math.exp(-COOL.drag*dt):1);b.vx*=n/v;b.vy*=n/v}
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=v*dt/b.r;b.cd-=dt;b.glow=Math.max(0,b.glow-dt*.55);
   if(has('mag')&&b.k!='cue'&&v>15)for(const p of POCK){const dx=p[0]-b.x,dy=p[1]-b.y,d=Math.hypot(dx,dy);if(d<p[2]+26){b.vx+=dx/d*800*dt;b.vy+=dy/d*800*dt}}
@@ -297,7 +303,7 @@ function step(dt){
 function pocket(b,i){
  const p=POCK[i],isCue=b.k=='cue',gun=CAN.indexOf(i)<S.mods.cannon&&b.shots<2&&energy>0;
  if(!isCue){inc('pots');shotPots++;lastPot=rollT;if(has('engine'))for(const q of balls){const v=Math.hypot(q.vx,q.vy);if(q!=b&&q.k!='cue'&&v>12){const n=Math.min(1100,v*1.35+150);q.vx*=n/v;q.vy*=n/v}}if(shotPots>2)stop=Math.max(stop,.05);
-  if(foe().b=='eat'&&S.eat==i){mult=Math.max(1,Math.round(mult/2));pop(Math.min(W-40,Math.max(40,p[0])),p[1]+(i<2?40:0),'Ням! ÷2','#ff5a4a',26);play('bad',{g:.6,x:p[0]})}
+  if(eats(i)){mult=Math.max(1,Math.round(mult/2));pop(Math.min(W-40,Math.max(40,p[0])),p[1]+(i<2?40:0),'Ням! ÷2','#ff5a4a',26);play('bad',{g:.6,x:p[0]})}
   else{const n=100+60*has('deep'),k=1.5+has('allin')+(i<4?.5*has('corner'):has('side'));chips+=n;mult=Math.ceil(mult*k);if(has('echo')&&shotPots%2==0){mult=Math.ceil(mult*k);pop(W/2,H*.62,'Эхо!','#d9b8ff',30)}energy=Math.min(400,energy+14+12*has('batt'));eTop=Math.max(eTop,energy);judge(b,i);pop(Math.min(W-40,Math.max(40,p[0])),Math.min(H-20,Math.max(30,p[1])),`+${n} ×${fmt(k*10)/10}`.replace('.',','),'#ffd263',22);burst(Math.min(W,Math.max(0,p[0])),Math.min(H,Math.max(0,p[1])),0,18);shake=Math.min(14,shake+4);play('pocket',{g:.75,x:p[0],r:semi(Math.min(8,shotPots-1)*.4)})}
  }
  if(gun){b.shots++;const t=Math.atan2(H/2-p[1]+rnd(-120,120),W/2-p[0]);b.x=p[0]+Math.cos(t)*(p[2]+12);b.y=p[1]+Math.sin(t)*(p[2]+12);b.vx=Math.cos(t)*1050;b.vy=Math.sin(t)*1050;b.glow=1;spend();shake=Math.min(14,shake+5);burst(b.x,b.y,'#fff',12);play('boom',{g:.5,r:1.7,x:p[0]});return}
@@ -314,23 +320,24 @@ function endShot(){
  let got=chips*mult,plus='';if(has('last')&&S.shots<=0){got*=3;plus+=' Последний шанс: ×3.'}if(has('jack')&&shotPots>=3){got*=4;plus+=' Джекпот: ×4!'}for(const b of balls)b.vx=b.vy=0;
  if(scratch){payA=payB=0;payT=1}
  if(scratch&&has('safe')&&!S.safe){S.safe=true;note='Страховка спасла банк. Счёт за этот удар пропал.';S.heat=0;putCue()}
- else if(scratch){note=S.pot+got>0?`Биток в лузе: ${fmt(S.pot+got)} сгорело.`:'Биток в лузе.';S.pot=0;S.heat=0;putCue();shake=10}
- else{payA=S.pot;S.pot+=got;payB=S.pot;payT=got?1.15:.5;S.heat=shotPots?S.heat+1:0;stat('shot',got);stat('mult',mult);stat('pots1',shotPots);note=tricks.length?tricks.join(', ')+'!':shotPots?'':'Ни одного шара в лузе — множитель риска сброшен.';note+=plus;if(got)sTotal(got);if(got)pop(W/2,H*.72,'+'+fmt(got),'#ffe39a',44)}
+ else if(scratch){note=S.pot+got>0?`Биток в лузе: ${fmt(S.pot+got)} сгорело.`:'Биток в лузе.';S.pot=0;S.heat=0;S.bs=0;putCue();shake=10}
+ else{const q=!shotPots&&S.pot>0&&missQ(),cut=q?Math.floor(S.pot*q[0]):0;S.pot-=cut;S.bs=(S.bs||0)+1;payA=S.pot;S.pot+=got;payB=S.pot;payT=got?1.15:.5;S.heat=shotPots?S.heat+1:0;stat('shot',got);stat('mult',mult);stat('pots1',shotPots);note=tricks.length?tricks.join(', ')+'!':shotPots?'':cut?`Промах! ${q[1][0].toUpperCase()+q[1].slice(1)} банка сгорела: ${fmt(cut)}.`.replace('Половину','Половина'):'Ни одного шара в лузе — множитель риска сброшен.';if(cut){pop(W/2,H*.62,'−'+fmt(cut),'#ff6a5a',30);play('bad',{g:.45})}note+=plus;if(got)sTotal(got);if(got)pop(W/2,H*.72,'+'+fmt(got),'#ffe39a',44)}
+ if(foe().b=='steal'&&S.shots>0){let n=0;for(;n<=foe().lv;n++){const t=balls.filter(b=>b.k!='cue');if(t.length<3)break;const b=pick(t);balls.splice(balls.indexOf(b),1);burst(b.x,b.y,'#d9cfc4',12);pop(b.x,b.y,'Стащил!','#ffd9a0',20)}if(n)play('whoosh',{g:.5})}
  if(balls.filter(b=>b.k!='cue').length<2){const swept=balls.length<2;balls=balls.filter(b=>b.k=='cue');if(swept&&!S.swept){S.swept=true;S.shots++;stat('swept',1);note+=' Стол очищен: +1 удар!'}rack();pop(W/2,H*.82,LAYS[S.lay][0],'#fff0c9',24)}
  for(let k=0;k<20;k++)separate();
  S.tilt=pick([0,1,2,3])*Math.PI/2;S.phase='aim';if(kingNow()){newRule();S.eat=pick([0,1])}newOrder();if(foe().b=='tilt'||kingNow())paint();
  if(S.shots<=0){if(S.pot)take();else lose()}
  goals();hud();
 }
-function take(){if(S.phase!='aim'||!S.pot)return;stat('heat',S.heat);goals();S.score+=S.pot;S.pot=0;S.heat=0;note='Забрал. Множитель снова с ×1.';play('chips',{g:.75});
+function take(){if(S.phase!='aim'||!S.pot||held())return;S.bs=0;stat('heat',S.heat);goals();S.score+=S.pot;S.pot=0;S.heat=0;note='Забрал. Множитель снова с ×1.';play('chips',{g:.75});
  if(S.score>=foe().t){S.phase='won';hud();setTimeout(won,700)}else if(S.shots<=0)lose();else hud()}
 $('take').onclick=()=>{wake();take()};
 function lose(){S.phase='over';hud();setTimeout(over,700)}
 let runWas='';function keepRun(){const on=['aim','roll','card','shop','won','intro'].includes(S.phase),v=on?JSON.stringify(S):S.phase=='over'?'-':'';if(v&&v!=runWas){runWas=v;store.set('luza.run',v)}}
 function hud(){keepRun();const f=foe();$('who').textContent=f.n;$('goal').textContent=`${fmt(S.score)} / ${fmt(f.t)}`;$('gb').style.width=Math.min(100,S.score/f.t*100)+'%';$('rule').textContent=f.r||`Стол ${S.round+1}. ${LAYS[S.lay]?LAYS[S.lay][0]:'Обычные правила'}.`;$('pic').innerHTML=face(f.a);
  const m=maxS();$('shots').innerHTML=Array.from({length:m},(_,i)=>`<i class="${i<S.shots?'':'off'}"></i>`).join('');$('shots').setAttribute('aria-label','Осталось ударов: '+S.shots);
- const t=$('take');t.disabled=!(S.phase=='aim'&&S.pot>0);t.textContent=S.pot?'Забрать '+fmt(S.pot):'Забрать';
- $('pot').textContent=S.phase=='roll'?(S.pot?`На кону ${fmt(S.pot)}`:'Погнали!'):S.pot?(S.score+S.pot>=f.t?'Этого хватит для победы. Забирай!':`${note?note+' ':''}${S.heat?`Рискнёшь — начнёшь с ×${startM()}.`:''}`):(P.st.shots||0)<4?'Тяни палец в любом месте экрана, не обязательно от шара.':note||(brk?'Разбой: энергии вдвое больше, трюки не считаются.':order?'Забей подсвеченный шар в подсвеченную лузу.':'Прямого удара нет. Попробуй от борта!');$('hud').classList.toggle('go',S.phase=='roll');$('ms').hidden=!(S.phase=='aim'&&payT<=0&&mult>1);live();fireSize()}
+ const t=$('take');const hl=S.phase=='aim'&&S.pot>0?held():0;t.disabled=!(S.phase=='aim'&&S.pot>0)||hl>0;t.textContent=hl?`Ещё ${hl} ${pl(hl,'удар','удара','ударов')}`:S.pot?'Забрать '+fmt(S.pot):'Забрать';
+ $('pot').textContent=S.phase=='roll'?(S.pot?`На кону ${fmt(S.pot)}`:'Погнали!'):S.pot?(hl?`${note?note+' ':''}Ставка: банк пока у Лисы.`:S.score+S.pot>=f.t?'Этого хватит для победы. Забирай!':`${note?note+' ':''}${S.heat?`Рискнёшь — старт ×${startM()}${missQ()?', промах сожжёт '+missQ()[1]:''}.`:''}`):(P.st.shots||0)<4?'Тяни палец в любом месте экрана, не обязательно от шара.':note||(brk?'Разбой: энергии вдвое больше, трюки не считаются.':order?'Забей подсвеченный шар в подсвеченную лузу.':'Прямого удара нет. Попробуй от борта!');$('hud').classList.toggle('go',S.phase=='roll');$('ms').hidden=!(S.phase=='aim'&&payT<=0&&mult>1);live();fireSize()}
 /* ---------- огонь на множителе ---------- */
 // пороги множителя: искры, огонёк, пламя, синее, фиолетовое
 const FIRE=[[10,18,['#a8262b','#e2532f','#ffb03c']],[40,34,['#b3262a','#ff6a2e','#ffd263']],[200,52,['#d8301f','#ff8a2c','#fff0a0']],[2000,68,['#2b35c9','#3fa0ff','#dff8ff']],[5e4,84,['#7a1fd6','#ff48cf','#fff2ff']]];
@@ -359,9 +366,9 @@ const go=()=>{$('ov').hidden=true;cv.focus({preventScroll:true})};
 const can=k=>`<canvas data-k="${k}" width="16" height="16"></canvas>`;
 function menu(){S.phase='menu';show(`<div class="row"><h1>Подпольная луза</h1>${purse()}</div><p>Точный удар запускает цепную реакцию. Чем хитрее забил, тем безумнее счёт.</p><ul class="how"><li>${can('plain')}<span>Шар в лузе: <b>+100</b> и множитель <b>×1,5</b>, а ещё энергия для реакции</span></li><li>${can('coin')}<span>Заказ: забей подсвеченный шар в подсвеченную лузу, <b>×5</b></span></li><li>${can('ball:classic')}<span>Трюки: дуплет, передача, хет-трик и другие, от <b>×2</b> до <b>×5</b></span></li><li>${can('cue')}<span>Забирай очки или рискуй дальше. Биток в лузе сжигает банк.</span></li></ul><button id="go">Сесть за стол</button>${extra()}${best?`<p class="sm">Рекорд: ${best} ${pl(best,'стол','стола','столов')} за вечер</p>`:''}`);wire(menu);$('go').onclick=()=>{wake();S=fresh();intro()}}
 const pl=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
-function intro(){if(S.round==6&&!S.kg&&P.st.fuses>=6)S.kg=1;S.phase='intro';S.score=S.pot=S.heat=0;S.shots=maxS();note='';table();hud();const f=foe();show(`<div class="face">${face(f.a)}<div><h2>${f.n}</h2><p>«${f.s}»</p></div></div><div><p>Набери за ${S.shots} ${pl(S.shots,'удар','удара','ударов')}</p><b class="goal">${fmt(f.t)}</b></div><p><strong>Расстановка.</strong> ${LAYS[S.lay][0]}.</p>${f.r?`<p><strong>Правило хозяина.</strong> ${f.ir||f.r}</p>`:''}${mine()}<button id="go">Играть</button>`);$('go').onclick=()=>{wake();S.phase='aim';mult=startM();go();hud()}}
-function won(){const pay=5+S.shots+(foe().b?2:0);const gold=6+2*Math.min(S.round+1,12)+(foe().b?5:0)+(kingNow()?30:0),kw=kingNow(),f1=kw&&!P.own.includes('ball:king');if(kw){inc('king');if(f1)P.own.push('ball:king')}S.money+=pay;P.coins+=gold;stat('foes',S.round+1);if(S.used<=2)stat('one',1);S.round++;goals();if(S.round>best){best=S.round;store.set('luza.best',best)}
- S.phase='card';S.msg=`+${pay} ${pl(pay,'жетон','жетона','жетонов')} на вечер и +${cn(gold)} в копилку${S.round==6?(P.st.fuses>=6?'. Все шестеро обыграны! Но в дверях стоит кто-то седьмой.':'. Все шестеро обыграны! Второй круг злее.'):turn()%6==0?'. Новый круг, ещё злее.':''}`;deal();if(window.RATE)RATE.push();kw?crown(f1):cards()}
+function intro(){payT=0;$('take').classList.remove('bump');if(S.round==6&&!S.kg&&P.st.fuses>=6)S.kg=1;S.phase='intro';S.score=S.pot=S.heat=S.bs=0;S.shots=maxS();note='';table();hud();const f=foe();show(`<div class="face">${face(f.a)}<div><h2>${f.n}</h2><p>«${f.s}»</p></div></div><div><p>${turn()>5&&!kingNow()?`Круг ${foe().c+1}. `:''}Набери за ${S.shots} ${pl(S.shots,'удар','удара','ударов')}</p><b class="goal">${fmt(f.t)}</b></div><p><strong>Расстановка.</strong> ${LAYS[S.lay][0]}.</p>${f.r?`<p><strong>Правило хозяина.</strong> ${f.ir||f.r}</p>`:''}${mine()}<button id="go">Играть</button>`);$('go').onclick=()=>{wake();S.phase='aim';mult=startM();go();hud()}}
+function won(){const pay=5+S.shots+(foe().b?1:0);const gold=6+2*Math.min(S.round+1,12)+(foe().b?3:0)+(kingNow()?30:0),kw=kingNow(),f1=kw&&!P.own.includes('ball:king');if(kw){inc('king');if(f1)P.own.push('ball:king')}S.money+=pay;P.coins+=gold;stat('foes',S.round+1);if(S.used<=2)stat('one',1);S.round++;goals();if(S.round>best){best=S.round;store.set('luza.best',best)}
+ S.phase='card';S.msg=`+${pay} ${pl(pay,'жетон','жетона','жетонов')} на вечер и +${cn(gold)} в копилку${S.round==6?(P.st.fuses>=6?'. Все шестеро обыграны! Но в дверях стоит кто-то седьмой.':'. Все шестеро обыграны! Второй круг злее: правила строже.'):turn()%6==0?'. Новый круг, ещё злее.':''}`;deal();if(window.RATE)RATE.push();kw?crown(f1):cards()}
 function crown(f1){keepRun();show(`<h2 class="ctr">Подполье твоё</h2><div class="kingwin">${face('rat')}</div><p class="ctr">«Сорок лет за этим столом. Ладно. Ключи на стойке, свет погасишь сам».</p>${f1?`<div class="prize">${can('ball:king')}<span><strong>Биток «Корона»</strong><br>Такой есть только у победителей. Надеть можно в витрине.</span></div>`:`<p class="ctr">Ты обыграл хозяина подполья уже ${P.st.king} ${pl(P.st.king,'раз','раза','раз')}.</p>`}<button id="kk">Играть дальше</button>`);play('trick',{g:.6,i:4});play('total',{g:.7,i:3,d:.3});$('kk').onclick=()=>cards()}
 function roll(){const all=[...Object.keys(BALL).filter(()=>S.deck.length<20),...Object.keys(MOD).filter(k=>S.mods[k]<MOD[k][3])];S.offers=all.sort(()=>Math.random()-.5).slice(0,4)}
 const item=k=>BALL[k]||MOD[k];
@@ -442,19 +449,19 @@ function paint(){const box=$('tb'),k=Math.min(box.clientWidth/AW,box.clientHeigh
  const rail=(s,x,y,w,h)=>{const on=SPR.indexOf(s)<S.mods.spring;c.fillStyle=on?'#54c493':pal[0];c.fillRect(x,y,w,h);c.fillStyle=on?'#d8ffec':pal[1];if(on)for(let i=0;i<Math.max(w,h);i++){const z=[0,1,2,3,2,1][i%6];w>h?c.fillRect(x+i,y+z,1,1):c.fillRect(x+z,y+i,1,1)}else w>h?c.fillRect(x,s=='t'?y+3:y,w,1):c.fillRect(s=='l'?x+3:x,y,1,h)};
  const hh=A(H/2),L=hh-y0-24;for(const y of[y0+12,hh+12]){rail('l',x0-4,y,4,L);rail('r',x1,y,4,L)}rail('t',x0+12,y0-4,x1-x0-24,4);rail('b',x0+12,y1,x1-x0-24,4);
  for(const y of[.14,.27,.38,.62,.73,.86])for(const x of[6,AW-7]){const q=A(H*y);c.fillStyle='#f0cf8a';c.fillRect(x,q-2,1,5);c.fillRect(x-1,q-1,3,3)}
- POCK.forEach((p,i)=>{const gun=CAN.indexOf(i)<S.mods.cannon,eat=f.b=='eat'&&S.eat==i,x=A(p[0]),y=A(p[1]),r=p[2]/2|0;disc(c,x,y,r+1,'#2a1008');disc(c,x,y,r,eat?'#c22c33':gun?'#e2452f':'#c98f38');disc(c,x,y,r-2,'#0d0506');if(gun)ring(c,x,y,r-4,'#ffd263');
+ POCK.forEach((p,i)=>{const gun=CAN.indexOf(i)<S.mods.cannon,eat=eats(i),x=A(p[0]),y=A(p[1]),r=p[2]/2|0;disc(c,x,y,r+1,'#2a1008');disc(c,x,y,r,eat?'#c22c33':gun?'#e2452f':'#c98f38');disc(c,x,y,r-2,'#0d0506');if(gun)ring(c,x,y,r-4,'#ffd263');
   if(eat){c.fillStyle='#fff3d8';for(let q=-6;q<=6;q+=3){c.fillRect(x+q,y-9+Math.abs(q)/2|0,2,4);c.fillRect(x+q,y+5-Math.abs(q)/2|0,2,4)}}});
  if(f.b=='tilt'){const dx=Math.round(Math.cos(S.tilt)),dy=Math.round(Math.sin(S.tilt));c.fillStyle='#ffffff30';for(const o of[-22,0,22])for(let i=-14;i<=14;i++){const z=12-Math.abs(i)+o,X=dx?dx*z:i,Y=dy?dy*z:i;c.fillRect(AW/2+X-(dx?2:0)|0,AH/2+Y-(dy?2:0)|0,dx?5:1,dy?5:1)}}
 }
 function guide(){const c=cue();if(!c)return;let x=c.x,y=c.y,dx=Math.cos(ang),dy=Math.sin(ang);
- const far=has('aim');for(let i=0;i<2+far;i++){const r=ray(x,y,dx,dy),ex=x+dx*r.t,ey=y+dy*r.t;line(cx,A(x),A(y),A(ex),A(ey),1,j=>j%5<2?'#ffffffcc':0);
+ const sh=foe().b=='short'?foe().lv:0,far=has('aim');for(let i=0;i<2+far-(sh>0);i++){const r=ray(x,y,dx,dy);if(sh>1&&r.t>110){r.t=110;r.h=r.n=null}const ex=x+dx*r.t,ey=y+dy*r.t;line(cx,A(x),A(y),A(ex),A(ey),1,j=>j%5<2?'#ffffffcc':0);
   if(r.h){ring(cx,A(ex),A(ey),5,'#fff');const nx=r.h.x-ex,ny=r.h.y-ey,l=Math.hypot(nx,ny)||1;line(cx,A(r.h.x),A(r.h.y),A(r.h.x+nx/l*(64+110*far)),A(r.h.y+ny/l*(64+110*far)),2,'#ffd263');break}
   x=ex;y=ey;if(!r.n)break;dx*=r.n[0];dy*=r.n[1]}
  const d=16+pow*62,bx=c.x-Math.cos(ang)*d,by=c.y-Math.sin(ang)*d,ux=Math.cos(ang)*190,uy=Math.sin(ang)*190;line(cx,A(bx)+2,A(by)+3,A(bx-ux)+2,A(by-uy)+3,3,'#0000000c');line(cx,A(bx),A(by),A(bx-ux),A(by-uy),3,CUE[P.on.cue]);
  ring(cx,A(c.x)-.5,A(c.y)-.5,9,pow>.8?'#ff6a4a':'#ffd263',2,pow)}
 function draw(){const q=calm?0:shake/2,ox=Math.round(rnd(-q,q)),oy=Math.round(rnd(-q,q));cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;cx.globalAlpha=1;cx.clearRect(0,0,AW,AH);cx.setTransform(1,0,0,1,ox,oy);cx.drawImage(bg,0,0);
- const dark=foe().b=='dark',c=cue();
- for(const b of balls){let a=1;if(dark&&b.k!='cue'&&!b.ord)a=Math.max(b.glow,c&&Math.hypot(b.x-c.x,b.y-c.y)<75?.8:.07);
+ const dark=foe().b=='dark',see=[75,48,0][foe().lv],c=cue();
+ for(const b of balls){let a=1;if(dark&&b.k!='cue'&&!b.ord)a=Math.max(b.glow,c&&Math.hypot(b.x-c.x,b.y-c.y)<see?.8:.07);
   if(b.mag>0)for(const z of[0,.33,.66])ring(cx,A(b.x),A(b.y),10+75*((b.mag*1.6+z)%1),'#9fd0ff');
   ball(b,Math.min(1,a))}
  cx.globalAlpha=1;if(S.hole>=0){const p=POCK[S.hole],t=calm?0:performance.now()/900;for(const z of[0,.33,.66])ring(cx,A(p[0]),A(p[1]),10+62*(1-(t+z)%1),(z?'#7de0d8':'#b98cff'))}
@@ -528,21 +535,21 @@ function paint(){const box=$('tb');const w=box.clientWidth,h=box.clientHeight,k=
  const rail=(s,x,y,w2,h2)=>{const on=SPR.indexOf(s)<S.mods.spring;c.fillStyle=on?'#54c493':FL[0];c.fillRect(x,y,w2,h2);if(on){c.strokeStyle='#d8ffec';c.lineWidth=2;c.beginPath();const L=w2>h2;for(let q=4;q<(L?w2:h2);q+=8){const z=(q/8|0)%2?1:6;L?c.lineTo(x+q,y+z):c.lineTo(x+z,y+q)}c.stroke()}};
  rail('l',-7,24,7,H/2-48);rail('l',-7,H/2+24,7,H/2-48);rail('r',W,24,7,H/2-48);rail('r',W,H/2+24,7,H/2-48);rail('t',24,-7,W-48,7);rail('b',24,H,W-48,7);
  c.fillStyle='#f0cf8a';for(const y of[.14,.27,.38,.62,.73,.86])for(const x of[-17,W+17]){c.beginPath();c.moveTo(x,H*y-5);c.lineTo(x+3.4,H*y);c.lineTo(x,H*y+5);c.lineTo(x-3.4,H*y);c.fill()}
- POCK.forEach((p,i)=>{const gun=CAN.indexOf(i)<S.mods.cannon,eat=f.b=='eat'&&S.eat==i;c.fillStyle=eat?'#b3262d':gun?'#d8432f':'#c08a35';c.beginPath();c.arc(p[0],p[1],p[2]+1,0,7);c.fill();c.fillStyle='#0d0506';c.beginPath();c.arc(p[0],p[1],p[2]-4,0,7);c.fill();
+ POCK.forEach((p,i)=>{const gun=CAN.indexOf(i)<S.mods.cannon,eat=eats(i);c.fillStyle=eat?'#b3262d':gun?'#d8432f':'#c08a35';c.beginPath();c.arc(p[0],p[1],p[2]+1,0,7);c.fill();c.fillStyle='#0d0506';c.beginPath();c.arc(p[0],p[1],p[2]-4,0,7);c.fill();
   if(gun){c.strokeStyle='#ffd263';c.lineWidth=2.5;c.beginPath();c.arc(p[0],p[1],p[2]-9,0,7);c.stroke()}
   if(eat){c.fillStyle='#fff3d8';for(let a=0;a<9;a++){const t=a*.698,q=p[2]-4;c.beginPath();c.moveTo(p[0]+Math.cos(t-.22)*q,p[1]+Math.sin(t-.22)*q);c.lineTo(p[0]+Math.cos(t+.22)*q,p[1]+Math.sin(t+.22)*q);c.lineTo(p[0]+Math.cos(t)*(q-9),p[1]+Math.sin(t)*(q-9));c.fill()}}});
  if(f.b=='tilt'){c.save();c.translate(W/2,H/2);c.rotate(S.tilt);c.fillStyle='#ffffff20';for(const x of[-50,0,50]){c.beginPath();c.moveTo(x-20,-46);c.lineTo(x+18,0);c.lineTo(x-20,46);c.lineTo(x-4,0);c.fill()}c.restore()}
 }
 function guide(){const c=cue();if(!c)return;let x=c.x,y=c.y,dx=Math.cos(ang),dy=Math.sin(ang);cx.lineWidth=2;cx.strokeStyle='#fff8';cx.setLineDash([5,6]);
- const far=has('aim');for(let i=0;i<2+far;i++){const r=ray(x,y,dx,dy),ex=x+dx*r.t,ey=y+dy*r.t;cx.beginPath();cx.moveTo(x,y);cx.lineTo(ex,ey);cx.stroke();
+ const sh=foe().b=='short'?foe().lv:0,far=has('aim');for(let i=0;i<2+far-(sh>0);i++){const r=ray(x,y,dx,dy);if(sh>1&&r.t>110){r.t=110;r.h=r.n=null}const ex=x+dx*r.t,ey=y+dy*r.t;cx.beginPath();cx.moveTo(x,y);cx.lineTo(ex,ey);cx.stroke();
   if(r.h){cx.setLineDash([]);cx.beginPath();cx.arc(ex,ey,R,0,7);cx.stroke();const nx=(r.h.x-ex),ny=(r.h.y-ey),l=Math.hypot(nx,ny)||1;cx.strokeStyle='#ffd263';cx.lineWidth=3;cx.beginPath();cx.moveTo(r.h.x,r.h.y);cx.lineTo(r.h.x+nx/l*(60+110*far),r.h.y+ny/l*(60+110*far));cx.stroke();break}
   x=ex;y=ey;if(!r.n)break;dx*=r.n[0];dy*=r.n[1]}
  cx.setLineDash([]);
  const d=16+pow*62,bx=c.x-Math.cos(ang)*d,by=c.y-Math.sin(ang)*d;const ux=Math.cos(ang),uy=Math.sin(ang);cx.lineCap='round';cx.lineWidth=7;cx.strokeStyle='#0005';cx.beginPath();cx.moveTo(bx+4,by+6);cx.lineTo(bx-ux*190+4,by-uy*190+6);cx.stroke();stick(cx,bx,by,bx-ux*190,by-uy*190,6,P.on.cue);
  cx.lineWidth=4;cx.strokeStyle=pow>.8?'#ff6a4a':'#ffd263';cx.beginPath();cx.arc(c.x,c.y,R+7,-1.57,-1.57+6.283*pow);cx.stroke()}
 function draw(){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);const q=calm?0:shake;cx.setTransform(sc,0,0,sc,(RL+rnd(-q,q)*.5)*sc,(RL+rnd(-q,q)*.5)*sc);cx.drawImage(bg,-RL,-RL,bg.width/sc,bg.height/sc);
- const dark=foe().b=='dark',c=cue();
- for(const b of balls){let a=1;if(dark&&b.k!='cue'&&!b.ord)a=Math.max(b.glow,c&&Math.hypot(b.x-c.x,b.y-c.y)<75?.8:.07);
+ const dark=foe().b=='dark',see=[75,48,0][foe().lv],c=cue();
+ for(const b of balls){let a=1;if(dark&&b.k!='cue'&&!b.ord)a=Math.max(b.glow,c&&Math.hypot(b.x-c.x,b.y-c.y)<see?.8:.07);
   if(b.mag>0){cx.strokeStyle='#9fd0ff88';cx.lineWidth=2;for(const z of[0,.33,.66]){cx.beginPath();cx.arc(b.x,b.y,20+150*((b.mag*1.6+z)%1),0,7);cx.stroke()}}
   ball(cx,b,a)}
  if(S.hole>=0){const p=POCK[S.hole],t=calm?0:performance.now()/900;cx.lineWidth=3;for(const z of[0,.33,.66]){const k=1-(t+z)%1;cx.globalAlpha=.7*(1-k)+.08;cx.strokeStyle=z?'#7de0d8':'#b98cff';cx.beginPath();cx.arc(p[0],p[1],18+140*k,t*6+z*9,t*6+z*9+4.4);cx.stroke()}cx.globalAlpha=1}
@@ -559,7 +566,7 @@ const GR=()=>gfx=='pix'?PIX:SOFT,icon=(e,k)=>GR().icon(e,k),paint=()=>GR().paint
 function setGfx(g){gfx=g;store.set('luza.gfx',g);document.documentElement.classList.toggle('soft',g=='soft');paint();hud()}
 let last=0,acc=0,tt=0;const DT=1/240;
 // после удара: очки × множитель пересчитываются в банк, потом таблички показывают старт следующего удара
-function payStep(dt){if(payT<=0)return;if(S.phase!='aim'){payT=0;return}payT-=dt;const b=$('take'),k=Math.min(1,Math.max(0,(1.15-payT)/.75));if(payB>payA&&S.pot==payB){b.textContent='Забрать '+fmt(payA+(payB-payA)*(1-Math.pow(1-k,3)));b.classList.toggle('bump',k<1)}
+function payStep(dt){if(payT<=0)return;if(S.phase!='aim'){payT=0;$('take').classList.remove('bump');return}payT-=dt;const b=$('take'),k=Math.min(1,Math.max(0,(1.15-payT)/.75));if(payB>payA&&S.pot==payB&&!held()){b.textContent='Забрать '+fmt(payA+(payB-payA)*(1-Math.pow(1-k,3)));b.classList.toggle('bump',k<1)}
  if(payT<=0){b.classList.remove('bump');chips=0;mult=startM();shown='';hud()}}
 function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(S.phase=='roll'&&$('ov').hidden){let few=0,top=0;for(const b of balls){const v=Math.hypot(b.vx,b.vy);few+=v>12;top=Math.max(top,v)}few=few<=2;const lazy=top<75&&!near&&!balls.some(b=>b.mag>0||b.fuse>0);if(stop>0&&!calm)stop-=dt;else acc+=dt*((slo=near&&few&&!calm)?.35:lazy?2.4:1);while(acc>DT&&S.phase=='roll'){acc-=DT;step(DT);if(!moving()){acc=0;endShot()}}live();
@@ -572,14 +579,14 @@ function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
 /* ---------- справка ---------- */
 const li=(p,t,d)=>`<li>${p}<span><strong>${t}</strong><br>${d}</span></li>`;
 const HELP={
-goal:['Цель',()=>`<p>Обыграй хозяина стола: набери нужную сумму, пока не кончились удары.</p><ul class="how">${li(can('cue'),'Удар','Поставь палец в любое место экрана, оттяни от цели и отпусти. Чем дальше тянешь, тем сильнее. Упёрся в край экрана — подержи палец там, и сила дорастёт. Передумал — верни палец в кружок. Чувствительность меняется в настройках, кнопка с ползунками. Там же можно начать новую игру.')}${li(can('coin'),'Забрать','Очки за удар лежат в банке. В счёт они идут, только когда нажмёшь «Забрать».')}${li(can('trail:fire'),'Рискнуть','Не забрал и бьёшь дальше? За каждый удар подряд с забитым шаром следующий начинается с множителем на 1 больше. Ничего не забил — всё сначала.')}${li(can('ball:classic'),'Осторожно, биток','Белый шар в лузе сжигает весь банк. После последнего удара банк забирается сам.')}${li(can('chip'),'Награда','После победы выбираешь карту усиления. Жетоны тратишь у «Чёрного хода» в этом забеге. Монеты копишь на скины.')}</ul>`],
+goal:['Цель',()=>`<p>Обыграй хозяина стола: набери нужную сумму, пока не кончились удары.</p><ul class="how">${li(can('cue'),'Удар','Поставь палец в любое место экрана, оттяни от цели и отпусти. Чем дальше тянешь, тем сильнее. Упёрся в край экрана — подержи палец там, и сила дорастёт. Передумал — верни палец в кружок. Чувствительность меняется в настройках, кнопка с ползунками. Там же можно начать новую игру.')}${li(can('coin'),'Забрать','Очки за удар лежат в банке. В счёт они идут, только когда нажмёшь «Забрать».')}${li(can('trail:fire'),'Рискнуть','Не забрал и бьёшь дальше? За каждый удар подряд с забитым шаром следующий начинается с множителем на 1 больше. Ничего не забил — множитель риска сгорает, а со второго стола и четверть банка. В каждом новом круге промах дороже.')}${li(can('ball:classic'),'Осторожно, биток','Белый шар в лузе сжигает весь банк. После последнего удара банк забирается сам.')}${li(can('chip'),'Награда','После победы выбираешь карту усиления. Жетоны тратишь у «Чёрного хода» в этом забеге. Монеты копишь на скины.')}</ul>`],
 pts:['Очки',()=>`<p>Счёт за удар = <b>очки × множитель</b>. Чем больше множитель, тем сильнее он горит. Загорелись и очки — этого удара хватит, чтобы выиграть стол.</p><ul class="pts">${[['Шар в лузе','+100 и ×1,5'],['Заказ хозяина','×5'],['Трюк','от ×2 до ×5'],['Взрыв бомбы','+50'],['Пролёт сквозь призрака','+30'],['Стук шаров или отскок','+5'],['Отскок от борта-батута','+1 к множителю'],['Шар в зубастой лузе','множитель вдвое меньше']].map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><p>Стуки, отскоки и взрывы тратят энергию. Кончилась — шары быстро встают. Каждый забитый шар добавляет <b>14</b> энергии, так что реакцию надо кормить точными ударами.</p><p class="sm">Если шары стоят пирамидой, первый удар — разбой: энергии вдвое больше, но заказа и трюков нет.</p>`],
 tr:['Трюки',()=>`<p>Трюки перемножаются. Заказ и «Чисто» вместе дают ×${TK['Заказ']()*TK['Чисто']()}.</p><ul class="pts">${[['Заказ. Подсвеченный шар в подсвеченную лузу'],['Чисто. Биток задел только этот шар, и тот сразу упал в лузу'],['Дуплет. Шар после удара битка отскочил от борта и упал'],['От борта. Биток сначала коснулся борта, потом забил'],['Передача. Первый шар толкнул второй, и второй упал'],['Пара. Два шара за удар'],['Хет-трик. Три шара за удар'],['Чистка. Пять шаров за удар'],['Король. Любой шар от борта, если есть карта «Король рикошета»']].map(([a])=>{const[n,d]=a.split('. '),b=TK[n]();return`<li><span><strong>${n}</strong><br>${d}</span><b>×${b}</b></li>`}).join('')}</ul>`],
 cards:['Карты',()=>`<p>После каждого выигранного стола бери одну карту из трёх. Она работает до конца вечера, повторы складываются. У тебя: <b>${cardN()}</b>.</p><p><strong>Слияния.</strong> Собери обе карты пары, и они сразу сольются в суперкарту. Эффекты обеих сохранятся.</p><div class="perks">${Object.keys(CARDS).sort((a,b)=>!!S.cards[b]-!!S.cards[a]||!!FUSE[b]-!!FUSE[a]||CARDS[a][2]-CARDS[b][2]).map(k=>perk(k,'div',has(k)?'data-own':'')).join('')}</div>`],
 combo:['Комбо',()=>`<p>Предметы усиливают друг друга. Вот что работает вместе:</p><ul class="how">${li(can('doll'),'Матрёшка + луза-пушка','Осколков много, и каждый может залететь в лузу несколько раз. Каждый раз ×1,5.')}${li(can('magnet'),'Магнит + бомба','Магнит собирает толпу, бомба её расшвыривает.')}${li(can('spring'),'Борт-батут + масло','Шары долго не тормозят, а каждый отскок от батута даёт +1 к множителю.')}${li(can('cannon'),'Луза-пушка + риск','Пушка выстрелит и битком, так что банк уцелеет. Но не больше двух раз за удар.')}${li(can('energy'),'Много шаров + Вторая смена','Больше шаров долетит до луз, а каждый забитый снова кормит реакцию.')}</ul>`],
 balls:['Шары',()=>`<ul class="how">${li(can('ball:classic'),'Биток','Им ты бьёшь. Забил шар или прошла секунда с небольшим — биток тормозит и тяжелеет, чтобы цепная реакция не утащила его в лузу. Но в начале удара он летит свободно, так что целься с умом.')}${Object.entries(BALL).map(([k,v])=>li(can(k),v[0],HB[k]||v[1])).join('')}</ul><p class="sm">Шары каждый раз стоят по-разному: у луз, цепочкой, вокруг бомбы, стеной, ромбом, крестом и ещё шестью способами. В новой игре расстановка всегда другая. Когда остаётся меньше двух, выставляется новая расстановка. Забил все до одного — получаешь +1 удар, один раз за стол.</p>`],
 table:['Стол',()=>`<p>Улучшения из «Чёрного хода» действуют до конца забега.</p><ul class="how">${Object.entries(MOD).map(([k,v])=>li(can(k),`${v[0]} · ${S.mods[k]} из ${v[3]}`,HM[k]||v[1])).join('')}</ul>`],
-foes:['Хозяева',()=>`<ul class="how">${FOES.map(f=>li(face(f.a),f.n,f.r||'Обычные правила.')).join('')}</ul>${P.st.fuses>=6?`<ul class="how">${li(face('rat'),KING.n,KING.ir)}</ul>`:''}<p class="sm">${P.st.fuses>=6?'Хозяин подполья садится играть после шестого стола. Потом':'Собери все шесть суперкарт, и после шестого стола придёт хозяин подполья. А пока после шестого'} начинается второй круг: хозяева те же, суммы намного больше.</p>`]};
+foes:['Хозяева',()=>`<ul class="how">${FOES.map(f=>li(face(f.a),f.n,f.r.map((x,i)=>x?(i?`<b>Круг ${i+1}.</b> `:'')+x:'Обычные правила.').join('<br>'))).join('')}</ul>${P.st.fuses>=6?`<ul class="how">${li(face('rat'),KING.n,KING.ir)}</ul>`:''}<p class="sm">${P.st.fuses>=6?'Хозяин подполья садится играть после шестого стола. Потом':'Собери все шесть суперкарт, и после шестого стола придёт хозяин подполья. А пока после шестого'} начинается второй круг: хозяева те же, но суммы намного больше, а правила строже.</p>`]};
 const HB={plain:'Без сюрпризов: стучит, отскакивает и падает в лузы.',bomb:'От удара взрывается и расшвыривает соседей. +50 очков, один взрыв за удар.',magnet:'Если его задеть, почти секунду тянет к себе шары поблизости.',ghost:'Шары пролетают сквозь него, а он летит следом. +30 очков за пролёт.'};
 const HM={cannon:'Луза стреляет шаром обратно, до двух раз за удар. Даже битком!'};
 let hTab='goal';
