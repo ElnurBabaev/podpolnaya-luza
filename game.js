@@ -241,11 +241,19 @@ async function demo(){const k=pack;await ready(k);if(pack!=k||!bank[k])return;pl
 let fireS=null;function sFire(l){if(l>1&&!mute&&ac&&!fireS)fireS=play('fire',{g:0,loop:true});if(fireS){fireS.v.gain.setTargetAtTime(mute?0:l>1?.05+.045*Math.min(4,l):0,ac.currentTime,.15);if(l<=1&&fireS.v.gain.value<.004){try{fireS.s.stop()}catch(e){}fireS=null}}}
 
 /* ---------- физика ---------- */
-function pop(x,y,t,c,s){if(fx.length>45)fx.shift();fx.push({x,y,t,c,s:Math.min(44,s+events*.18),l:1})}
+// мелкие цифры (стуки, отскоки, взрывы) почти не растут, соседние складываются в одну, и на столе их не больше девяти.
+// крупно пишется только важное: шар в лузе, трюк, итог удара
+function pop(x,y,t,c,s){const big=s>=20,kind=big?'big':t[0]=='×'?'mul':'add',same=fx.filter(p=>p.kind==kind),v=kind=='add'?+t.slice(1):0;
+ if(!big){const q=same.find(p=>p.c==c&&p.n<15&&p.l>.3&&Math.hypot(p.x-x,p.y-y)<(kind=='mul'?110:62));if(q){q.n++;q.v+=v;q.t=v?'+'+fmt(q.v):t;q.l=Math.max(q.l,.75);q.s=Math.min(20,q.s+.35);return}}
+ if(big){const q=same.find(p=>p.c==c&&Math.hypot(p.x-x,p.y-y)<44);if(q)same.splice(same.indexOf(q),1),fx.splice(fx.indexOf(q),1)}
+ if(same.length>=(big?6:kind=='mul'?3:6))fx.splice(fx.indexOf(same[0]),1);
+ fx.push({x,y,t,c,kind,v,n:1,s:big?Math.min(44,s+Math.min(6,events*.05)):s,l:1})}
+// волны от взрывов тоже не копятся
+function wave(x,y,l){const q=fx.filter(p=>p.ring);if(q.length>4)fx.splice(fx.indexOf(q[0]),1);fx.push({ring:1,x,y,l})}
 function burst(x,y,c,n){const k=P.on.boom,g=c?null:k=='hearts'?HEART:k=='coins'?COIN:null;for(let i=0;i<n&&sparks.length<220;i++){const a=rnd(0,7),v=rnd(40,260);sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:c||pick(BOOM[k]),g})}}
 function spend(){events++;energy=Math.max(0,energy-1)}
 function add(n,x,y){if(energy<=0)return;chips+=n;spend();pop(x,y,'+'+n,'#fff0c9',14)}
-function blast(b,n,rad,big){chips+=n;pop(b.x,b.y,'+'+n,'#ffb26b',big?26:19);burst(b.x,b.y,'#ff9a3c',big?30:14);fx.push({ring:1,x:b.x,y:b.y,l:big?1:.8});shake=Math.min(14,shake+(big?9:4));if(big)stop=Math.max(stop,.07);play('boom',{g:big?.95:.45,x:b.x,r:big?rnd(.92,1.08):rnd(1.4,1.8)});
+function blast(b,n,rad,big){chips+=n;pop(b.x,b.y,'+'+n,'#ffb26b',big?26:19);burst(b.x,b.y,'#ff9a3c',big?30:14);wave(b.x,b.y,big?1:.8);shake=Math.min(14,shake+(big?9:4));if(big)stop=Math.max(stop,.07);play('boom',{g:big?.95:.45,x:b.x,r:big?rnd(.92,1.08):rnd(1.4,1.8)});
  for(const q of balls)if(q!=b){const dx=q.x-b.x,dy=q.y-b.y,d=Math.hypot(dx,dy)||1;if(d<rad){const f=(big?780:430)*(1-d/(rad*1.28))*(q.k=='cue'?(sits(q)?.12:.55):1);q.vx+=dx/d*f;q.vy+=dy/d*f;q.glow=1;if(has('carpet')&&q.k!='cue'&&q.k!='bomb'&&!q.lit){q.lit=true;q.fuse=rnd(.18,.45)}}}}
 function kick(b,o,v){ // спецэффект задетого шара
  b.glow=1;
