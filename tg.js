@@ -28,6 +28,11 @@ if(inTG){tgTry(()=>TG.ready());tgTry(()=>TG.expand());
  if(since('7.7'))tgTry(()=>TG.disableVerticalSwipes());
  if(since('6.1')){tgTry(()=>TG.setHeaderColor('#2b1013'));tgTry(()=>TG.setBackgroundColor('#1a090b'))}
  if(since('7.10'))tgTry(()=>TG.setBottomBarColor('#1a090b'));
- document.documentElement.classList.add('tg')}
+ document.documentElement.classList.add('tg');
+ // высоте от Telegram не верим: после сворачивания она остаётся от маленького окна. Размер берём у страницы, а здесь только просим развернуть и перерисовываем
+ const wake2=()=>{tgTry(()=>{if(!TG.isExpanded)TG.expand()});for(const t of[60,350,900])setTimeout(()=>dispatchEvent(new Event('resize')),t)};
+ for(const e of['activated','safeAreaChanged','contentSafeAreaChanged'])tgTry(()=>TG.onEvent(e,wake2));
+ tgTry(()=>TG.onEvent('viewportChanged',e=>{if(e&&e.isStateStable)dispatchEvent(new Event('resize'))}));
+ addEventListener('visibilitychange',()=>{if(!document.hidden)wake2()});addEventListener('focus',wake2)}
 addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
 hydrate().then(()=>{const s=document.createElement('script');s.src='game.js?v='+(window.VER||'');document.body.append(s)});

@@ -296,6 +296,7 @@ function shoot(a,p){if(S.phase!='aim')return;const c=cue();if(!c)return;S.phase=
 let note='';
 function endShot(){
  let got=chips*mult,plus='';if(has('last')&&S.shots<=0){got*=3;plus+=' Последний шанс: ×3.'}if(has('jack')&&shotPots>=3){got*=4;plus+=' Джекпот: ×4!'}for(const b of balls)b.vx=b.vy=0;
+ if(scratch){payA=payB=0;payT=1}
  if(scratch&&has('safe')&&!S.safe){S.safe=true;note='Страховка спасла банк. Счёт за этот удар пропал.';S.heat=0;putCue()}
  else if(scratch){note=S.pot+got>0?`Биток в лузе: ${fmt(S.pot+got)} сгорело.`:'Биток в лузе.';S.pot=0;S.heat=0;putCue();shake=10}
  else{payA=S.pot;S.pot+=got;payB=S.pot;payT=got?1.15:.5;S.heat=shotPots?S.heat+1:0;stat('shot',got);stat('mult',mult);stat('pots1',shotPots);note=tricks.length?tricks.join(', ')+'!':shotPots?'':'Ни одного шара в лузе — множитель риска сброшен.';note+=plus;if(got)sTotal(got);if(got)pop(W/2,H*.72,'+'+fmt(got),'#ffe39a',44)}
@@ -604,6 +605,7 @@ app.addEventListener('pointermove',e=>{if(aim&&e.pointerId==aim.id)drag(e)});
 app.addEventListener('pointerup',e=>{if(!aim||e.pointerId!=aim.id)return;const a=aim;aim=null;showPull();if(a.on)shoot(ang,pow)});
 app.addEventListener('pointercancel',e=>{if(aim&&e.pointerId==aim.id){aim=null;showPull()}});
 cv.addEventListener('keydown',e=>{if(S.phase!='aim')return;const k=e.key,s=e.shiftKey?.005:.03;if(k=='ArrowLeft')ang-=s;else if(k=='ArrowRight')ang+=s;else if(k=='ArrowUp')pow=Math.min(1,pow+.05);else if(k=='ArrowDown')pow=Math.max(.12,pow-.05);else if(k==' '){e.preventDefault();wake();keys=false;return shoot(ang,pow)}else return;e.preventDefault();keys=true});
+addEventListener('resize',()=>requestAnimationFrame(()=>{paint();fireSize()}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(()=>{paint();fireSize()})});
 const ro=new ResizeObserver(()=>{paint();fireSize()});ro.observe($('tb'));
 function start(d){document.documentElement.classList.toggle('soft',gfx=='soft');if(d&&d.S&&d.S.deck&&!['menu','over'].includes(d.S.phase)){S={...fresh(),...d.S};if(S.phase=='card'&&S.pick){table();hud();cards()}else if(S.phase=='shop'){table();hud();shop()}else if(S.phase=='won'||S.phase=='intro'){if(S.phase=='won'){table();hud();won()}else intro()}else{const u=S.used,q=S.rush;table();S.used=u||(S.shots<maxS()?1:0);S.rush=q|0;chips=0;mult=startM();S.phase='aim';if(S.shots<=0)S.shots=1;hud();go()}}else{table();hud();menu()}requestAnimationFrame(frame);if(document.fonts)document.fonts.load('20px "Press Start 2P"','×+0').catch(()=>{})}
 let saved=null;try{const v=store.get('luza.run');if(v&&v!='-')saved={S:JSON.parse(v)}}catch(e){}
