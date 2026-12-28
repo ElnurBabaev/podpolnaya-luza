@@ -5,7 +5,7 @@ const inTG=!!(TG&&TG.platform&&TG.platform!=='unknown');
 const since=v=>inTG&&TG.isVersionAtLeast(v);
 const tgTry=f=>{try{return f()}catch(e){console.warn('telegram',e)}};
 // что храним в облаке Telegram: монеты и скины, рекорд, настройки, незаконченный забег
-const CLOUD=['luza.profile','luza.best','luza.run','luza.gfx','luza.pack','luza.sens','luza.vol','luza.mute','luza.old','luza.ts'];
+const CLOUD=['luza.profile','luza.best','luza.run','luza.gfx','luza.pack','luza.mus','luza.sens','luza.vol','luza.mute','luza.old','luza.ts'];
 const cloudKey=k=>k.replace('.','_'),ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const cloudOn=since('6.9')&&!!TG.CloudStorage;
 const dirty=new Set;let cloudT=0,cloudReady=false;
@@ -32,6 +32,7 @@ if(inTG){tgTry(()=>TG.ready());tgTry(()=>TG.expand());
  // высоте от Telegram не верим: после сворачивания она остаётся от маленького окна. Размер берём у страницы, а здесь только просим развернуть и перерисовываем
  const wake2=()=>{tgTry(()=>{if(!TG.isExpanded)TG.expand()});for(const t of[60,350,900])setTimeout(()=>dispatchEvent(new Event('resize')),t)};
  for(const e of['activated','safeAreaChanged','contentSafeAreaChanged'])tgTry(()=>TG.onEvent(e,wake2));
+ tgTry(()=>TG.onEvent('deactivated',()=>window.hush&&hush(true)));tgTry(()=>TG.onEvent('activated',()=>window.hush&&hush(false)));
  tgTry(()=>TG.onEvent('viewportChanged',e=>{if(e&&e.isStateStable)dispatchEvent(new Event('resize'))}));
  addEventListener('visibilitychange',()=>{if(!document.hidden)wake2()});addEventListener('focus',wake2)}
 addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
