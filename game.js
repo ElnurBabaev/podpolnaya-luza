@@ -254,18 +254,18 @@ function sRail(v,x,sp,d=0){const t=ac?ac.currentTime+d:0;if(!d&&t-lastR<.022)ret
 const sTrick=(i,d=0)=>play('trick',{g:.55,i,d});
 const sTotal=(v,d=0)=>play('total',{g:.6,i:v<1e3?0:v<2e4?1:v<5e5?2:3,d});
 /* ---------- музыка: пять слоёв одной пьесы играют вместе, слышно те, что нужны сейчас ---------- */
-const MUS={bpm:132,len:65.454535,t:[0.22054,66.09508,131.96961,197.84415,263.71868]};let musV=Math.max(0,Math.min(1,+(store.get('luza.mus')??.65)||0)),mu5=null,muT=0,muLoad=0,muHold=0,muBrass=0,muKey='';
-// 32 кГц вместо 48 — на треть меньше памяти телефона
-async function musLoad(){if(muLoad||!ac||!musV)return;muLoad=1;try{const a=await(await fetch('sounds/jazz.mp3?v='+(window.VER||0))).arrayBuffer(),O=window.OfflineAudioContext||window.webkitOfflineAudioContext;let q=ac;try{q=new O(1,1,32000)}catch(e){}
+const MUS={bpm:92,len:83.478254,t:[0.22054,84.1188,168.01705,251.91531,335.81356]};let musV=Math.max(0,Math.min(1,+(store.get('luza.mus')??.65)||0)),mu5=null,muT=0,muLoad=0,muHold=0,muBrass=0,muKey='';
+// 26 кГц вместо 48 — вдвое меньше памяти телефона
+async function musLoad(){if(muLoad||!ac||!musV)return;muLoad=1;try{const a=await(await fetch('sounds/jazz.mp3?v='+(window.VER||0))).arrayBuffer(),O=window.OfflineAudioContext||window.webkitOfflineAudioContext;let q=ac;try{q=new O(1,1,26000)}catch(e){}
  const b=await new Promise((ok,no)=>{const z=q.decodeAudioData(a,ok,no);if(z&&z.catch)z.catch(no)}),d=b.getChannelData(0);let i=0;while(i<b.sampleRate*.2&&Math.abs(d[i])<.35)i++;const t0=i/b.sampleRate;
  const vol=ac.createGain(),duck=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=16000;lp.Q.value=.3;vol.gain.value=musV;duck.connect(lp);lp.connect(vol);vol.connect(bus.m);muT=ac.currentTime+.12;
  mu5={vol,duck,lp,g:MUS.t.map((t,k)=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=t0+t;s.loopEnd=t0+t+MUS.len;g.gain.value=0;s.connect(g);let o=g;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.value=[0,.16,-.24,.12,.04][k];g.connect(o)}o.connect(duck);s.start(muT,t0+t);return g})};muKey=''}catch(e){console.warn('музыка',e);setTimeout(()=>{muLoad=0},15000)}}
 const beat=()=>(ac.currentTime-muT)*MUS.bpm/60,musOn=()=>!!mu5&&musV>0&&ac.state=='running';
-// контрабас, щётки, рояль, труба, духовые. В окнах музыка играет как за стеной
+// контрабас, щётки, рояль с гитарой, тромбон с трубой, биг-бэнд. Пока целишься, мелодия слышна издалека. В окнах музыка играет как за стеной
 function musStep(){if(!mu5)return;const home=S.phase=='menu',win=!$('ov').hidden,roll=S.phase=='roll'&&!win,l=roll?fireLv(mult):0,big=roll&&chips*mult+S.pot+S.score>=foe().t&&chips>0,t=ac.currentTime;
- // труба вступила — доиграет хотя бы до конца такта, чтобы не обрывать фразу
+ // мелодия вышла вперёд — доиграет хотя бы до конца такта, чтобы не обрывать фразу
  if(l>1||big){const b=beat(),e=muT+(Math.ceil((b+2)/4)*4)*60/MUS.bpm;muHold=Math.max(muHold,e);if(big)muBrass=Math.max(muBrass,e)}const sing=t<muHold&&!win,brass=t<muBrass&&!win;
- const w=home?[.95,.8,.85,.75,0]:win?[.9,.55,.75,0,0]:roll?[1,1,l?.95:.6,sing?1:0,brass?1:0]:[1,sing?.8:.2,sing?.8:.42,sing?.75:0,brass?.8:0],key=w.join()+win+home;if(key==muKey)return;muKey=key;
+ const w=home?[.95,.9,.9,.9,0]:win?[.9,.6,.8,.35,0]:roll?[1,1,l?.95:.6,sing?1:0,brass?1:0]:[1,sing?.85:.45,sing?.85:.6,sing?.85:.3,brass?.8:0],key=w.join()+win+home;if(key==muKey)return;muKey=key;
  mu5.g.forEach((g,i)=>{const up=w[i]>g.gain.value;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(w[i],t,up?(roll?.05:.35):i>2?.22:.4)});mu5.lp.frequency.setTargetAtTime(win&&!home?850:16000,t,.18)}
 function musDuck(a,d=0){if(!mu5)return;const t=ac.currentTime+d,g=mu5.duck.gain;g.cancelScheduledValues(t);g.setTargetAtTime(a,t,.012);g.setTargetAtTime(1,t+.16,.22)}
 // свернули игру — тишина
@@ -411,7 +411,7 @@ function fireDraw(){if(fH<4)return;const base=H+6,t=calm?3:3+fT,rows=Math.min(FM
  (fC[0]==INK?[.3,.44,.92]:[.3,.66,1]).forEach((l,i)=>{cx.fillStyle=fC[i];contour(cx,rows,l,base)})}
 // станок: «чик — чух», темп растёт вместе с множителем
 let prT=0,prN=0,prQ=0,fl0=0;const PRESS=[3.4,4.6,6,7.4,9,11];
-function pressStep(dt,l){const m=PACKS[pack].m;if(m.press&&S.phase=='roll'&&mult>2&&!slo&&$('ov').hidden){if(musOn()){const q=[2,2,3,3,4,6][l],b=beat(),at=n=>{const f=(n%q)/q;return Math.floor(n/q)+(q==2&&n%2?.64:f)};if(prQ!=q){prQ=q;prN=Math.ceil(b*q)}let k=0;while(at(prN)<b+.07&&k++<4){const d=(at(prN)-b)*60/MUS.bpm;if(d>-.03)play('press',{g:(prN%2?.26:.34)+.03*l,i:prN%2,r:1+.025*l,d:Math.max(0,d)});prN++}return void prStrike(l,m)}prT-=dt*PRESS[l];if(prT<=0){prT=Math.max(0,prT+1);play('press',{g:(prN%2?.26:.34)+.03*l,i:prN++%2,r:1+.025*l})}}else prT=prN=prQ=0;prStrike(l,m)}
+function pressStep(dt,l){const m=PACKS[pack].m;if(m.press&&S.phase=='roll'&&mult>2&&!slo&&$('ov').hidden){if(musOn()){const q=[2,3,3,4,4,6][l],b=beat(),at=n=>{const f=(n%q)/q;return Math.floor(n/q)+(q==2&&n%2?.66:f)};if(prQ!=q){prQ=q;prN=Math.ceil(b*q)}let k=0;while(at(prN)<b+.07&&k++<4){const d=(at(prN)-b)*60/MUS.bpm;if(d>-.03)play('press',{g:(prN%2?.26:.34)+.03*l,i:prN%2,r:1+.025*l,d:Math.max(0,d)});prN++}return void prStrike(l,m)}prT-=dt*PRESS[l];if(prT<=0){prT=Math.max(0,prT+1);play('press',{g:(prN%2?.26:.34)+.03*l,i:prN++%2,r:1+.025*l})}}else prT=prN=prQ=0;prStrike(l,m)}
 const prStrike=(l,m)=>{if(l&&!fl0&&m.strike)play('strike',{g:.45});fl0=l};
 function fireStep(dt){fT+=dt;const m=S.phase=='roll'?mult:0,l=fireLv(m);pressStep(dt,l);const want=l?FIRE[l-1][1]:0;if(l)fC=FIRE[l-1][2];fH+=(want-fH)*Math.min(1,dt*(want>fH?6:2.4));sFire($('ov').hidden?l:0);punch=Math.max(0,punch-dt*4.5);
  if(!calm&&l>1&&sparks.length<120&&Math.random()<dt*l*7)sparks.push({x:rnd(30,W-30),y:H-fH*rnd(.4,1),vx:rnd(-20,20),vy:-rnd(50,150),l:1,c:pick([OCH,PAP,OR])})}
