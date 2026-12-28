@@ -151,24 +151,26 @@ input[type=range]::-moz-range-thumb{width:30px;height:38px;border:0;border-radiu
 .soft #toast{border-radius:12px;font-weight:700}
 /* ---------- облик: объёмный только стол, вокруг ровные заливки и тонкая латунная линия ---------- */
 .soft{--gold:#f0d6a2;--line:#a87a42;--panel:#2a1710;--tile:#442719;--plum:#573121}
-.soft body{font-family:Roboto,"PT Sans",system-ui,sans-serif;color:var(--gold);background:linear-gradient(#1d0f0a8c,#1d0f0a8c),url(img/wood.webp?v=d6c2a292) center/cover #24130d}
+.soft body{font-family:Roboto,"PT Sans",system-ui,sans-serif;color:var(--gold);background:linear-gradient(#1d0f0a8c,#1d0f0a8c),url(img/wood.webp?v=90f2b6b4) center/cover #24130d}
 .soft b,.soft strong,.soft #calc,.soft #who{font-family:Roboto,system-ui,sans-serif}
 .soft #cv{filter:drop-shadow(0 6px 10px #0009)}
 .soft #foe{grid-template-columns:60px 1fr auto;gap:4px 12px;padding-left:2px}
 .soft #pic{width:58px;height:58px;margin:3px}.soft #pic>*{width:58px;height:58px;box-shadow:0 0 0 2px var(--panel),0 0 0 4px #d3a059}
 .soft #foe .t{align-items:center;gap:0 5px}.soft #who{font-size:17px;white-space:nowrap;font-weight:500}.soft #goal{font-size:15.5px!important;font-weight:500}
-.soft #goal::before{content:'';display:inline-block;width:16px;height:15px;margin-right:5px;vertical-align:-2px;background:url(img/skull.webp?v=d6c2a292) center/contain no-repeat}
+.soft #goal::before{content:'';display:inline-block;width:16px;height:15px;margin-right:5px;vertical-align:-2px;background:url(img/skull.webp?v=90f2b6b4) center/contain no-repeat}
 .soft #foe .bar{height:10px;margin:5px 0 0;border-radius:5px;background:#170b07;box-shadow:0 0 0 1.5px var(--line)}.soft #gb{border-radius:5px;background:#d5473b}
 .soft #rule{font-size:13.5px;color:#cfae7e;margin-top:6px}
 .soft #tools{gap:7px}.soft #hp,.soft #st{width:42px;height:42px;min-height:42px;font-size:22px}
-/* таблички: вырезанные уголки */
-.soft .pl{--c:#a8741f;--e:#dcae62;--n:8px;overflow:visible;border-radius:0;height:46px;position:relative;isolation:isolate;background:radial-gradient(circle at 0 0,#0000 var(--n),var(--e) calc(var(--n) + .6px)) 0 0,radial-gradient(circle at 100% 0,#0000 var(--n),var(--e) calc(var(--n) + .6px)) 100% 0,radial-gradient(circle at 0 100%,#0000 var(--n),var(--e) calc(var(--n) + .6px)) 0 100%,radial-gradient(circle at 100% 100%,#0000 var(--n),var(--e) calc(var(--n) + .6px)) 100% 100%!important;background-size:51% 51%!important;background-repeat:no-repeat!important}
-.soft .pl::after{content:'';position:absolute;z-index:-1;inset:2px;background:radial-gradient(circle at 0 0,#0000 var(--n),var(--c) calc(var(--n) + .6px)) 0 0,radial-gradient(circle at 100% 0,#0000 var(--n),var(--c) calc(var(--n) + .6px)) 100% 0,radial-gradient(circle at 0 100%,#0000 var(--n),var(--c) calc(var(--n) + .6px)) 0 100%,radial-gradient(circle at 100% 100%,#0000 var(--n),var(--c) calc(var(--n) + .6px)) 100% 100%;background-size:51% 51%;background-repeat:no-repeat}
-.soft #mb{--c:#93261f}
+/* очки, множитель и «Забрать» — один набор: ровная заливка и полоска снизу */
+.soft .pl,.soft #take{--l:#e0b566;height:48px;border-radius:7px;box-shadow:inset 0 -4px 0 var(--l);padding-bottom:4px;overflow:hidden}
+.soft #cb{background:#a8741f}.soft #mb{background:#93261f}
+.soft #calc{height:48px;margin:0}
 .soft #cb::before{content:'';width:20px;height:20px;border-radius:50%;background:#ffd263;box-shadow:inset 0 0 0 3px #d9962c;flex:none}.soft #cb small{display:none}
 .soft #calc b,.soft #mu{color:#fff0cd;font-weight:700}.soft #calc small{color:#ffd9a0}.soft #calc>i{background:none;width:auto;height:auto}.soft #calc>i::after{content:'×';font:700 22px Roboto,sans-serif;color:#b48a55}
-.soft #take{min-height:58px;min-width:114px;padding:0 16px;font:700 16px/1.15 Roboto,sans-serif;text-transform:uppercase}.soft #take.bump{background:#eda03a}
-.soft #pot{font-size:14.5px;min-height:46px;margin-top:4px;padding:4px 2px;color:#dcbd8b}
+.soft #take{background:#23704c;color:#f4ffe9;min-height:48px;min-width:112px;padding:0 14px 4px;font:700 18px/1.05 Roboto,sans-serif;white-space:nowrap}.soft #take small{display:block;font:700 11.5px/1.15 Roboto,sans-serif;letter-spacing:.05em;text-transform:uppercase;opacity:.92}
+.soft #take:disabled{--l:#5c4029;background:#3a2218;color:#a58762}.soft #take.bump{background:#2f8f62}
+.soft #hud{gap:7px 10px}.soft #hud>div:first-child{display:contents}.soft #calc{grid-column:1;grid-row:1}.soft #take{grid-column:2;grid-row:1}.soft #pot{grid-column:1/-1;grid-row:2}.soft #hud.go #calc{grid-column:1/-1}
+.soft #pot{font-size:14.5px;min-height:38px;margin:0;padding:0 2px;line-height:1.3;color:#dcbd8b}
 .soft #en{font-size:14.5px;color:#cfae7e;border-top:1px solid #a87a4240;padding:9px 14px 0;margin:0 -12px}
 .soft #en .bar{height:11px;border-radius:0;background:#170b07;overflow:hidden;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 4px),#0000 0) 0 0/20.4% 100%;mask:linear-gradient(90deg,#000 calc(100% - 4px),#0000 0) 0 0/20.4% 100%}.soft #en #eb{height:100%;border-radius:0;background:#e58a3a}
 .soft #shots{gap:4px}.soft #shots i{width:7px;height:18px;border-radius:2px;background:#f0c46a}.soft #shots i.off{opacity:1;background:#170b07;box-shadow:inset 0 0 0 1.5px #6b4a2a}
@@ -192,7 +194,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:38px;border:0;border-radiu
 .ava{border-radius:50%}.port{display:block}
 .meet{display:grid;grid-template-columns:minmax(120px,42%) 1fr;gap:14px;align-items:center}.meet .port{width:100%}.meet>div{display:grid;gap:8px;justify-items:start}.meet h2{font-size:23px!important;line-height:1.05}.port.own>*{width:100%;height:auto;border-radius:16px;background:#5b1f3a;box-shadow:0 0 0 3px #d3a059;display:block}
 .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;align-content:center;justify-items:center;height:100%;min-height:0}.gal .port{height:100%;min-height:0;max-height:100%;max-width:100%;object-fit:contain}
-.soft #ov.home{background:linear-gradient(#1d0f0a66,#1d0f0ab8),url(img/wood.webp?v=d6c2a292) center/cover}
+.soft #ov.home{background:linear-gradient(#1d0f0a66,#1d0f0ab8),url(img/wood.webp?v=90f2b6b4) center/cover}
 .home #card{height:100%;grid-template-rows:auto minmax(0,1fr) auto auto}.home .gal{grid-template-rows:repeat(2,minmax(0,1fr));margin-top:-26px}
 .home h1{font-size:clamp(28px,9.7vw,50px)!important;white-space:nowrap}.soft .home h1{text-shadow:none}
 .soft .home .small button{background:none;box-shadow:inset 0 0 0 1.5px #6b4a2a;color:#cfae7e}
@@ -213,6 +215,6 @@ html,body{overscroll-behavior:none;touch-action:manipulation}
 <div id="toast" role="status" hidden></div>
 <div id="ov"><div id="card" role="dialog" aria-modal="true"></div></div>
 <script src="telegram-web-app.js"></script>
-<script>window.VER="d6c2a292"</script>
-<script src="tg.js?v=d6c2a292"></script>
+<script>window.VER="90f2b6b4"</script>
+<script src="tg.js?v=90f2b6b4"></script>
 </body></html>

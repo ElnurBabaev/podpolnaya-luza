@@ -352,9 +352,10 @@ function take(){if(S.phase!='aim'||!S.pot||held())return;S.bs=0;stat('heat',S.he
 $('take').onclick=()=>{wake();take()};
 function lose(){S.phase='over';hud();setTimeout(over,700)}
 let runWas='';function keepRun(){const on=['aim','roll','card','shop','won','intro'].includes(S.phase),v=on?JSON.stringify(S):S.phase=='over'?'-':'';if(v&&v!=runWas){runWas=v;store.set('luza.run',v)}}
+const takeT=v=>`<small>Забрать</small> ${fmt(v)}`;
 function hud(){keepRun();const f=foe();$('who').textContent=f.n;$('goal').textContent=`${fmt(S.score)} / ${fmt(f.t)}`;$('gb').style.width=Math.min(100,S.score/f.t*100)+'%';$('rule').textContent=f.r||`Стол ${S.round+1}. ${LAYS[S.lay]?LAYS[S.lay][0]:'Обычные правила'}.`;$('pic').innerHTML=face(f.a);
  const m=maxS();$('shots').innerHTML=Array.from({length:m},(_,i)=>`<i class="${i<S.shots?'':'off'}"></i>`).join('');$('shots').setAttribute('aria-label','Осталось ударов: '+S.shots);
- const t=$('take');const hl=S.phase=='aim'&&S.pot>0?held():0;t.disabled=!(S.phase=='aim'&&S.pot>0)||hl>0;t.textContent=hl?`Ещё ${hl} ${pl(hl,'удар','удара','ударов')}`:S.pot?'Забрать '+fmt(S.pot):'Забрать';
+ const t=$('take');const hl=S.phase=='aim'&&S.pot>0?held():0;t.disabled=!(S.phase=='aim'&&S.pot>0)||hl>0;t.innerHTML=hl?`Ещё ${hl} ${pl(hl,'удар','удара','ударов')}`:S.pot?takeT(S.pot):'Забрать';
  $('pot').textContent=S.phase=='roll'?(S.pot?`На кону ${fmt(S.pot)}`:'Погнали!'):S.pot?(hl?`${note?note+' ':''}Ставка: банк пока у Лиса.`:S.score+S.pot>=f.t?'Этого хватит для победы. Забирай!':`${note?note+' ':''}${S.heat?`Рискнёшь — старт ×${startM()}${missQ()?', промах сожжёт '+missQ()[1]:''}.`:''}`):(P.st.shots||0)<4?'Тяни палец в любом месте экрана, не обязательно от шара.':note||(brk?'Разбой: энергии вдвое больше, трюки не считаются.':order?'Забей подсвеченный шар в подсвеченную лузу.':'Прямого удара нет. Попробуй от борта!');$('hud').classList.toggle('go',S.phase=='roll');$('ms').hidden=!(S.phase=='aim'&&payT<=0&&mult>1);live();fireSize()}
 /* ---------- огонь на множителе ---------- */
 // пороги множителя: искры, огонёк, пламя, синее, фиолетовое
@@ -633,7 +634,7 @@ const GR=()=>gfx=='pix'?PIX:SOFT,icon=(e,k)=>GR().icon(e,k),paint=()=>GR().paint
 function setGfx(g){gfx=g;store.set('luza.gfx',g);document.documentElement.classList.toggle('soft',g=='soft');paint();hud()}
 let last=0,acc=0,tt=0;const DT=1/240;
 // после удара: очки × множитель пересчитываются в банк, потом таблички показывают старт следующего удара
-function payStep(dt){if(payT<=0)return;if(S.phase!='aim'){payT=0;$('take').classList.remove('bump');return}payT-=dt;const b=$('take'),k=Math.min(1,Math.max(0,(1.15-payT)/.75));if(payB>payA&&S.pot==payB&&!held()){b.textContent='Забрать '+fmt(payA+(payB-payA)*(1-Math.pow(1-k,3)));b.classList.toggle('bump',k<1)}
+function payStep(dt){if(payT<=0)return;if(S.phase!='aim'){payT=0;$('take').classList.remove('bump');return}payT-=dt;const b=$('take'),k=Math.min(1,Math.max(0,(1.15-payT)/.75));if(payB>payA&&S.pot==payB&&!held()){b.innerHTML=takeT(payA+(payB-payA)*(1-Math.pow(1-k,3)));b.classList.toggle('bump',k<1)}
  if(payT<=0){b.classList.remove('bump');chips=0;mult=startM();shown='';hud()}}
 function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(S.phase=='roll'&&$('ov').hidden){let few=0,top=0;for(const b of balls){const v=Math.hypot(b.vx,b.vy);few+=v>12;top=Math.max(top,v)}few=few<=2;const lazy=top<75&&!near&&!balls.some(b=>b.mag>0||b.fuse>0);if(stop>0&&!calm)stop-=dt;else acc+=dt*((slo=near&&few&&!calm)?.35:lazy?2.4:1);while(acc>DT&&S.phase=='roll'){acc-=DT;step(DT);if(!moving()){acc=0;endShot()}}live();
