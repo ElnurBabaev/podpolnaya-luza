@@ -103,6 +103,15 @@ input[type=range]::-moz-range-thumb{width:30px;height:38px;border:0;border-radiu
 .goals{list-style:none;margin:0;padding:0;display:grid;gap:9px}.goals li{display:grid;grid-template-columns:1fr auto;gap:0 10px;line-height:1}.goals .bar{grid-column:1/-1;height:6px}.goals b{color:#ffd263}.goals .done{opacity:.55}
 #tb canvas{grid-area:1/1}#tx{pointer-events:none}#tx[hidden]{display:none}
 #toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:#ffd263;color:#2a1108;padding:12px 18px;clip-path:var(--px);z-index:5;text-align:center;pointer-events:none}#toast[hidden]{display:none}
+.pips{display:inline-flex;gap:3px;margin-right:7px;vertical-align:middle}.pips u{width:9px;height:9px;border-radius:50%;background:#0006;box-shadow:0 0 0 1px #f6e6c655}.pips u.on{background:#ffd263;box-shadow:none}
+.ups{display:grid;gap:6px;margin-top:6px}.ups button{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;text-align:left;padding:6px 12px 6px 6px;min-height:52px}.ups .art{width:40px}.ups strong{display:block;font-size:.95em;line-height:1.15;margin-bottom:4px}.ups b{color:#ffd263}.ups b::after{content:' жет.';font-size:.75em}
+#ov.home{padding:0;display:block;background:radial-gradient(110% 60% at 50% 22%,#6b2a22,#2b1013 62%,#160708)}
+.home #card{width:min(520px,100%);min-height:100%;margin:auto;background:none!important;box-shadow:none!important;clip-path:none;border-radius:0!important;padding:14px 18px 20px!important;grid-template-rows:auto minmax(170px,1fr) auto auto;gap:12px}
+.home .top{display:flex;justify-content:space-between;align-items:center;color:var(--dim);z-index:1}.home .top b{color:var(--cream)}
+.home .scene{width:calc(100% + 36px);height:calc(100% + 56px);margin:-44px -18px -12px;display:block;-webkit-mask-image:linear-gradient(#000 87%,#0000 100%);mask-image:linear-gradient(#000 87%,#0000 100%)}.home .scene .shade{filter:brightness(0) opacity(.75)}.home .lamp{transform-origin:195px 0;animation:sway 7s ease-in-out infinite}@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+.home h1{text-align:center;font-size:clamp(34px,11vw,52px)!important;line-height:1;color:#ffe2a6;text-shadow:0 3px 0 #7a2f1c,0 6px 14px #000a}
+.ttl{text-align:center;color:var(--dim);display:grid;gap:4px}.ttl b{color:#ffd263}.home nav{display:grid;gap:9px}.home #go{min-height:62px;font-size:1.5em}.home #go small{display:block;font-size:.55em;font-weight:400;opacity:.8;margin-top:2px}.home .small button{font-size:.92em;min-height:42px;padding:6px 8px;background:#4a201b;box-shadow:none;color:var(--dim)}
+@media (max-height:620px){.home .scene{margin-top:-60px;height:calc(100% + 72px)}.home #card{gap:8px;grid-template-rows:auto minmax(120px,1fr) auto auto}.home #go{min-height:50px}}
 .perks{display:grid;gap:9px}.perk{display:grid;grid-template-columns:68px 1fr;gap:12px;align-items:center;text-align:left;width:100%;padding:9px;background:#5d2a21;color:var(--cream);clip-path:var(--px);font-weight:500;font-size:19px;line-height:1.05;box-shadow:inset 0 0 0 3px var(--rc)}
 .perk.r0{--rc:#a5735a}.perk.r1{--rc:#5aa9e6}.perk.r2{--rc:#ffd263}
 .art{position:relative;display:grid;place-items:center;aspect-ratio:1;clip-path:var(--px)}.art>svg,.art>img{width:74%;height:74%}
@@ -148,6 +157,6 @@ html,body{overscroll-behavior:none;touch-action:manipulation}
 <div id="toast" role="status" hidden></div>
 <div id="ov"><div id="card" role="dialog" aria-modal="true"></div></div>
 <script src="telegram-web-app.js"></script>
-<script>window.VER="a488ebe8"</script>
-<script src="tg.js?v=a488ebe8"></script>
+<script>window.VER="94db48ac"</script>
+<script src="tg.js?v=94db48ac"></script>
 </body></html>
