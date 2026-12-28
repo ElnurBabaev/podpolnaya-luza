@@ -38,7 +38,7 @@ addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventLi
 // общий рейтинг: Google-таблица через Apps Script. Пока адреса нет, кнопки «Рейтинг» в игре тоже нет
 const RATE_URL=window.RATE_TEST||'';
 if(RATE_URL)window.RATE=(()=>{let sent='';
- const mine=()=>{let st={};try{st=JSON.parse(ls.get('luza.profile')).st||{}}catch(e){}return{r:+ls.get('luza.best')||0,s:Math.floor(st.shot||0)}};
+ const mine=()=>{let st={};try{st=JSON.parse(ls.get('luza.profile')).st||{}}catch(e){}return{r:+ls.get('luza.best')||0,s:Math.floor(st.s2||0)}};
  const ask=async h=>{if(!inTG||!TG.initData)throw Error('tg');const m=mine(),c=new AbortController,t=setTimeout(()=>c.abort(),20000);
   try{const a=await fetch(RATE_URL,{method:'POST',body:JSON.stringify({d:TG.initData,...m,...(h==null?{}:{h})}),signal:c.signal}),d=await a.json();if(d.err)throw Error(d.err);sent=m.r+':'+m.s;ls.set('luza.sent',sent);return d}finally{clearTimeout(t)}};
  // в фоне отправляем, только если результат вырос
