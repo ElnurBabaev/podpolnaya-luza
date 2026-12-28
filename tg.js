@@ -5,7 +5,7 @@ const inTG=!!(TG&&TG.platform&&TG.platform!=='unknown');
 const since=v=>inTG&&TG.isVersionAtLeast(v);
 const tgTry=f=>{try{return f()}catch(e){console.warn('telegram',e)}};
 // что храним в облаке Telegram: монеты и скины, рекорд, настройки, незаконченный забег
-const CLOUD=['luza.profile','luza.best','luza.run','luza.gfx','luza.pack','luza.sens','luza.vol','luza.mute','luza.ts'];
+const CLOUD=['luza.profile','luza.best','luza.run','luza.gfx','luza.pack','luza.sens','luza.vol','luza.mute','luza.old','luza.ts'];
 const cloudKey=k=>k.replace('.','_'),ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const cloudOn=since('6.9')&&!!TG.CloudStorage;
 const dirty=new Set;let cloudT=0,cloudReady=false;
@@ -38,7 +38,7 @@ addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventLi
 // общий рейтинг: Google-таблица через Apps Script. Пока адреса нет, кнопки «Рейтинг» в игре тоже нет
 const RATE_URL=window.RATE_TEST||'';
 if(RATE_URL)window.RATE=(()=>{let sent='';
- const mine=()=>{let st={};try{st=JSON.parse(ls.get('luza.profile')).st||{}}catch(e){}return{r:+ls.get('luza.best')||0,s:Math.floor(st.s2||0)}};
+ const mine=()=>{let st={};try{const p=JSON.parse(ls.get('luza.profile'));if(p.era!==3)return{r:0,s:0};st=p.st||{}}catch(e){return{r:0,s:0}}return{r:+ls.get('luza.best')||0,s:Math.floor(st.s2||0)}};
  const ask=async h=>{if(!inTG||!TG.initData)throw Error('tg');const m=mine(),c=new AbortController,t=setTimeout(()=>c.abort(),20000);
   try{const a=await fetch(RATE_URL,{method:'POST',body:JSON.stringify({d:TG.initData,...m,...(h==null?{}:{h})}),signal:c.signal}),d=await a.json();if(d.err)throw Error(d.err);sent=m.r+':'+m.s;ls.set('luza.sent',sent);return d}finally{clearTimeout(t)}};
  // в фоне отправляем, только если результат вырос
