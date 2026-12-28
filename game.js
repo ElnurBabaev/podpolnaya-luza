@@ -350,7 +350,7 @@ function hud(){keepRun();const f=foe();$('who').textContent=f.n;$('goal').textCo
  $('pot').textContent=S.phase=='roll'?(S.pot?`На кону ${fmt(S.pot)}`:'Погнали!'):S.pot?(hl?`${note?note+' ':''}Ставка: банк пока у Лисы.`:S.score+S.pot>=f.t?'Этого хватит для победы. Забирай!':`${note?note+' ':''}${S.heat?`Рискнёшь — старт ×${startM()}${missQ()?', промах сожжёт '+missQ()[1]:''}.`:''}`):(P.st.shots||0)<4?'Тяни палец в любом месте экрана, не обязательно от шара.':note||(brk?'Разбой: энергии вдвое больше, трюки не считаются.':order?'Забей подсвеченный шар в подсвеченную лузу.':'Прямого удара нет. Попробуй от борта!');$('hud').classList.toggle('go',S.phase=='roll');$('ms').hidden=!(S.phase=='aim'&&payT<=0&&mult>1);live();fireSize()}
 /* ---------- огонь на множителе ---------- */
 // пороги множителя: искры, огонёк, пламя, синее, фиолетовое
-const FIRE=[[10,25,['#7d1a12','#e2532f','#ffb03c','#ffe9a8']],[40,37,['#8c1d10','#f0601f','#ffb52e','#fff0b8']],[200,50,['#a32a0c','#ff7a1c','#ffd04a','#fffbe0']],[2000,62,['#14309c','#1f7cf0','#5fd0ff','#f0fdff']],[5e4,73,['#4a16a0','#9a3cf0','#e08bff','#fff2ff']]];
+const FIRE=[[10,24,['#7d1a12','#c93a22','#f07a2c','#ffb84a']],[40,36,['#8c1d10','#e0441f','#ff8f2a','#ffd163']],[200,48,['#a32a0c','#f2541b','#ffa928','#ffe98a']],[2000,58,['#14309c','#1a62e0','#2fa8ff','#a5ecff']],[5e4,68,['#4a16a0','#7a2be0','#c04dff','#f3b8ff']]];
 const fcv=$('fire'),fc=fcv.getContext('2d');let fT=0,fH=[0,0],fC=[FIRE[0][2],FIRE[0][2]],embers=[],boxes=[],shown='',punch=0;
 const fireLv=m=>{let l=0;for(const f of FIRE)if(m>=f[0])l++;return l};
 function fireSize(){const h=$('calc'),d=Math.min(2,window.devicePixelRatio||1);fcv.width=(h.clientWidth+24)*d|0;fcv.height=150*d|0;boxes=[$('mb'),$('cb')].map(b=>({x:b.offsetLeft+12,w:b.offsetWidth}));fit($('mu'),shown||'×1',0);fit($('ch'),fmt(chips),1)}
@@ -359,23 +359,23 @@ const FN=new Float32Array(65536);{let q=9;for(let i=0;i<65536;i++){q=q*16807%214
 const noise=(x,y)=>{const a=Math.floor(x),b=Math.floor(y);let u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);const i=a&255,j=(b&255)<<8,k=(a+1)&255,l=((b+1)&255)<<8;return(FN[i+j]*(1-u)+FN[k+j]*u)*(1-v)+(FN[i+l]*(1-u)+FN[k+l]*u)*v};
 const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const fB=[0,1].map(()=>document.createElement('canvas')),fR=[0,1].map(()=>FIRE[0][2].map(rgb));
-function heat(x,y,t,w,H,e,tall){const v=y/H,wx=x+Math.sin(y*.05-t*4)*5*v+(noise(x*.02+9,y*.02+t*1.3)-.5)*22*v,n=noise(wx*.052,y*.021+t*2.5)*.62+noise(wx*.11+40,y*.045+t*4.1)*.38;
- return((1-v/(tall*(.35+.65*e)))*.99+(n-.5)*1.3*Math.min(1,v*2.2+.3))*(1-sm(1.08,1.34,v))-(1-e)*1.05}
-function flame(b,H,q,t,pix){const base=97,z=pix?5:b.w>240?3:2,x0=b.x-4,w=b.w+8,C=fR[q],o=fB[q],bw=Math.ceil(w/z),bh=Math.ceil(base/z);if(o.width!=bw||o.height!=bh){o.width=bw;o.height=bh}
- const k=o.getContext('2d'),I=k.createImageData(bw,bh),D=I.data,top=Math.max(0,bh-Math.ceil(H*1.34/z)-1);
- for(let i=0;i<bw;i++){const x=(i+.5)*z,e=sm(0,16,x-3)*sm(0,16,w-3-x),tall=.55+.75*noise(x*.024+t*.35,t*.7);
-  for(let j=top;j<bh;j++){let f=heat(x,(bh-j-.5)*z,t,w,H,e,tall);if(f<=.02)continue;const p=(j*bw+i)*4;
-   if(pix){f+=((i+j)&1)*.05;if(f<.14)continue;const c=C[f>.86?3:f>.6?2:f>.34?1:0];D[p]=c[0];D[p+1]=c[1];D[p+2]=c[2];D[p+3]=255}
-   else{const m=Math.min(2.999,f*3.1),a=m|0,r=m-a,A=C[a],B=C[a+1];D[p]=A[0]+(B[0]-A[0])*r;D[p+1]=A[1]+(B[1]-A[1])*r;D[p+2]=A[2]+(B[2]-A[2])*r;D[p+3]=sm(.02,.3,f)*255}}}
- k.putImageData(I,0,0);fc.imageSmoothingEnabled=!pix;fc.drawImage(o,x0,base-bh*z+2,bw*z,bh*z)}
-function fireStep(dt){fT+=dt;const roll=S.phase=='roll',m=roll?mult:0,l=fireLv(m),win=roll&&chips*mult+S.pot+S.score>=foe().t,want=[l?FIRE[l-1][1]:0,win?Math.max(30,l?FIRE[l-1][1]*.8:0):0];
+// крупные пиксели и ровные цвета. Жар падает от краёв таблички, поэтому огонь обтекает её с боков; завитки даёт двойное искажение шума
+function flame(b,H,q,t,pix){const base=97,low=26,z=pix?5:4,side=12,x0=b.x-side,w=b.w+2*side,C=fR[q],o=fB[q],bw=Math.ceil(w/z),up=Math.ceil((base-2)/z),bh=up+Math.ceil(low/z);if(o.width!=bw||o.height!=bh){o.width=bw;o.height=bh}
+ const k=o.getContext('2d'),I=k.createImageData(bw,bh),D=I.data,pow=Math.min(1,H/40);
+ for(let i=0;i<bw;i++){const x=(i+.5)*z,dx=Math.max(0,side+3-x,x-(w-side-3))/side,mid=1-Math.pow(Math.abs(x/w*2-1),4)*.45,tall=H*1.12*mid*(.5+.85*noise(x*.019+t*.55,t*.85));
+  for(let j=0;j<bh;j++){const y=(up-j-.5)*z,v=Math.max(0,y)/Math.max(6,tall);if(v>1.7)continue;
+   const a=noise(x*.03+3,y*.03-t*1.9)-.5,c=noise(x*.045+a*2.4+20,y*.04-t*2.7)-.5,sx=x+(a*34+Math.sin(y*.075-t*5.2+a*5)*7)*Math.min(1.2,v+.15),n=noise(sx*.05,y*.034-t*3.1+c*1.5)*.7+noise(sx*.105+50,y*.07-t*4.6)*.3;
+   const f=1-v*.92-dx*dx*(1.15+.4*(1-pow))-sm(base-34,base-4,y)*.9+(n-.5)*(1+.75*Math.min(1,v+.2))+Math.min(0,y)/low*.55;if(f<.3)continue;
+   const p=(j*bw+i)*4,K=C[f>1.02?3:f>.66?2:1];D[p]=K[0];D[p+1]=K[1];D[p+2]=K[2];D[p+3]=255}}
+ k.putImageData(I,0,0);fc.imageSmoothingEnabled=false;fc.drawImage(o,x0,base-up*z,bw*z,bh*z)}
+function fireStep(dt){fT+=dt;const roll=S.phase=='roll',m=roll?mult:0,l=fireLv(m),win=roll&&chips*mult+S.pot+S.score>=foe().t,over=win?Math.min(16,Math.log10((chips*mult+S.pot+S.score)/foe().t)*6):0,want=[l||win?Math.max(win?30:0,l?FIRE[l-1][1]:0)+over:0,win?Math.max(30,l?FIRE[l-1][1]*.85:0)+over:0];
  if(l)fC[0]=FIRE[l-1][2];if(win)fC[1]=FIRE[Math.max(1,l-1)][2];for(let i=0;i<2;i++){fH[i]+=(want[i]-fH[i])*Math.min(1,dt*(want[i]>fH[i]?7:2.6));const T=fC[i].map(rgb),u=fH[i]<3?1:Math.min(1,dt*5);fR[i].forEach((c,k)=>{for(let e=0;e<3;e++)c[e]+=(T[k][e]-c[e])*u})}
  sFire($('ov').hidden?l:0);punch=Math.max(0,punch-dt*4.5);
  const mu=$('mu'),j=calm?0:Math.max(0,l-1)*.55;mu.style.transform=calm?'':`translate(${rnd(-j,j).toFixed(1)}px,${rnd(-j,j).toFixed(1)}px) scale(${(1+punch*.32).toFixed(3)}) rotate(${(punch*-4).toFixed(1)}deg)`;
  if(fH[0]<1&&fH[1]<1&&!embers.length){if(fcv.dataset.on){fc.setTransform(1,0,0,1,0,0);fc.clearRect(0,0,fcv.width,fcv.height);fcv.dataset.on=''}return}
  fcv.dataset.on='1';const d=fcv.height/150,pix=gfx=='pix';fc.setTransform(d,0,0,d,0,0);fc.clearRect(0,0,fcv.width/d,150);
  boxes.forEach((b,i)=>{if(fH[i]>1)flame(b,fH[i],i,calm?3:3+fT+i*7,pix);if(!calm&&fH[i]>14&&Math.random()<dt*fH[i]*.3&&embers.length<50)embers.push({x:rnd(b.x,b.x+b.w),y:97-fH[i]*rnd(.2,.8),vx:rnd(-14,14),vy:-rnd(30,90),l:1,c:fC[i][1+(Math.random()*2|0)]})});
- for(const e of embers){e.l-=dt*1.5;e.x+=(e.vx+Math.sin(fT*9+e.y)*12)*dt;e.y+=e.vy*dt;fc.globalAlpha=Math.max(0,Math.min(1,e.l*1.5));fc.fillStyle=e.c;const z=pix?4:1.4+e.l*1.8;fc.fillRect(pix?Math.round(e.x/4)*4:e.x,pix?Math.round(e.y/4)*4:e.y,z,z)}embers=embers.filter(e=>e.l>0);fc.globalAlpha=1}
+ for(const e of embers){e.l-=dt*1.5;e.x+=(e.vx+Math.sin(fT*9+e.y)*12)*dt;e.y+=e.vy*dt;fc.globalAlpha=Math.max(0,Math.min(1,e.l*1.5));fc.fillStyle=e.c;const z=e.l>.5?4:2;fc.fillRect(Math.round(e.x/2)*2,Math.round(e.y/2)*2,z,z)}embers=embers.filter(e=>e.l>0);fc.globalAlpha=1}
 const fit=(e,t,i)=>{e.textContent=t;const w=(boxes[i]?.w||90)-16-(i&&S.phase=='roll'?38:0),k=w/(t.length*(gfx=='pix'?15:15.5));e.style.fontSize=k<1?Math.max(.45,k).toFixed(2)+'em':''};
 function live(){const t='×'+fmt(mult);if(t!=shown){if(S.phase=='roll'&&shown)punch=Math.min(1.2,punch+.55);shown=t;fit($('mu'),t,0)}fit($('ch'),fmt(chips),1);$('eb').style.width=Math.min(100,energy/eTop*100)+'%';
  if(S.phase=='roll')$('pot').textContent=`За удар: ${fmt(chips*mult)}`+(S.pot?`. На кону ${fmt(S.pot)}`:'')}
