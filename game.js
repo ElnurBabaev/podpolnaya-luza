@@ -350,22 +350,31 @@ function hud(){keepRun();const f=foe();$('who').textContent=f.n;$('goal').textCo
  $('pot').textContent=S.phase=='roll'?(S.pot?`На кону ${fmt(S.pot)}`:'Погнали!'):S.pot?(hl?`${note?note+' ':''}Ставка: банк пока у Лисы.`:S.score+S.pot>=f.t?'Этого хватит для победы. Забирай!':`${note?note+' ':''}${S.heat?`Рискнёшь — старт ×${startM()}${missQ()?', промах сожжёт '+missQ()[1]:''}.`:''}`):(P.st.shots||0)<4?'Тяни палец в любом месте экрана, не обязательно от шара.':note||(brk?'Разбой: энергии вдвое больше, трюки не считаются.':order?'Забей подсвеченный шар в подсвеченную лузу.':'Прямого удара нет. Попробуй от борта!');$('hud').classList.toggle('go',S.phase=='roll');$('ms').hidden=!(S.phase=='aim'&&payT<=0&&mult>1);live();fireSize()}
 /* ---------- огонь на множителе ---------- */
 // пороги множителя: искры, огонёк, пламя, синее, фиолетовое
-const FIRE=[[10,18,['#a8262b','#e2532f','#ffb03c']],[40,34,['#b3262a','#ff6a2e','#ffd263']],[200,52,['#d8301f','#ff8a2c','#fff0a0']],[2000,68,['#2b35c9','#3fa0ff','#dff8ff']],[5e4,84,['#7a1fd6','#ff48cf','#fff2ff']]];
+const FIRE=[[10,25,['#7d1a12','#e2532f','#ffb03c','#ffe9a8']],[40,37,['#8c1d10','#f0601f','#ffb52e','#fff0b8']],[200,50,['#a32a0c','#ff7a1c','#ffd04a','#fffbe0']],[2000,62,['#14309c','#1f7cf0','#5fd0ff','#f0fdff']],[5e4,73,['#4a16a0','#9a3cf0','#e08bff','#fff2ff']]];
 const fcv=$('fire'),fc=fcv.getContext('2d');let fT=0,fH=[0,0],fC=[FIRE[0][2],FIRE[0][2]],embers=[],boxes=[],shown='',punch=0;
 const fireLv=m=>{let l=0;for(const f of FIRE)if(m>=f[0])l++;return l};
 function fireSize(){const h=$('calc'),d=Math.min(2,window.devicePixelRatio||1);fcv.width=(h.clientWidth+24)*d|0;fcv.height=150*d|0;boxes=[$('mb'),$('cb')].map(b=>({x:b.offsetLeft+12,w:b.offsetWidth}));fit($('mu'),shown||'×1',0);fit($('ch'),fmt(chips),1)}
-function flame(b,H,cols,t,pix){const base=97,z=pix?4:3,hs=(x,k)=>{const u=(x-b.x)/b.w,e=Math.min(1,Math.min(u,1-u)*7+.25),n=.5+.5*Math.sin(x*.13+t*6+k*2+Math.sin(x*.06-t*3.4)*1.6),m=.5+.5*Math.sin(x*.29-t*8.5+k*4);return Math.max(0,H*e*(.22+.78*Math.pow(n*.68+m*.32,1.5)))};
- cols.forEach((c,k)=>{const s=[1,.68,.38][k],pad=[5,1,-5][k];fc.fillStyle=c;fc.beginPath();const x0=b.x-pad,x1=b.x+b.w+pad;
-  if(pix){for(let x=Math.round(x0/z)*z;x<x1;x+=z)fc.rect(x,base-Math.round(hs(x,k)*s/z)*z,z,Math.round(hs(x,k)*s/z)*z+30)}
-  else{fc.moveTo(x0,base+30);let px=x0,py=base-hs(x0,k)*s*.4;fc.lineTo(px,py);for(let x=x0+z;x<=x1;x+=z){const y=base-hs(x,k)*s;fc.quadraticCurveTo(px,py,(px+x)/2,(py+y)/2);px=x;py=y}fc.lineTo(x1,base+30)}
-  fc.fill()})}
+// огонь считается по точкам: шум ползёт вверх, жар падает с высотой, цвет берётся по жару. fR — текущие цвета, плавно перетекают
+const FN=new Float32Array(65536);{let q=9;for(let i=0;i<65536;i++){q=q*16807%2147483647;FN[i]=q/2147483647}}
+const noise=(x,y)=>{const a=Math.floor(x),b=Math.floor(y);let u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);const i=a&255,j=(b&255)<<8,k=(a+1)&255,l=((b+1)&255)<<8;return(FN[i+j]*(1-u)+FN[k+j]*u)*(1-v)+(FN[i+l]*(1-u)+FN[k+l]*u)*v};
+const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const fB=[0,1].map(()=>document.createElement('canvas')),fR=[0,1].map(()=>FIRE[0][2].map(rgb));
+function heat(x,y,t,w,H,e,tall){const v=y/H,wx=x+Math.sin(y*.05-t*4)*5*v+(noise(x*.02+9,y*.02+t*1.3)-.5)*22*v,n=noise(wx*.052,y*.021+t*2.5)*.62+noise(wx*.11+40,y*.045+t*4.1)*.38;
+ return((1-v/(tall*(.35+.65*e)))*.99+(n-.5)*1.3*Math.min(1,v*2.2+.3))*(1-sm(1.08,1.34,v))-(1-e)*1.05}
+function flame(b,H,q,t,pix){const base=97,z=pix?5:b.w>240?3:2,x0=b.x-4,w=b.w+8,C=fR[q],o=fB[q],bw=Math.ceil(w/z),bh=Math.ceil(base/z);if(o.width!=bw||o.height!=bh){o.width=bw;o.height=bh}
+ const k=o.getContext('2d'),I=k.createImageData(bw,bh),D=I.data,top=Math.max(0,bh-Math.ceil(H*1.34/z)-1);
+ for(let i=0;i<bw;i++){const x=(i+.5)*z,e=sm(0,16,x-3)*sm(0,16,w-3-x),tall=.55+.75*noise(x*.024+t*.35,t*.7);
+  for(let j=top;j<bh;j++){let f=heat(x,(bh-j-.5)*z,t,w,H,e,tall);if(f<=.02)continue;const p=(j*bw+i)*4;
+   if(pix){f+=((i+j)&1)*.05;if(f<.14)continue;const c=C[f>.86?3:f>.6?2:f>.34?1:0];D[p]=c[0];D[p+1]=c[1];D[p+2]=c[2];D[p+3]=255}
+   else{const m=Math.min(2.999,f*3.1),a=m|0,r=m-a,A=C[a],B=C[a+1];D[p]=A[0]+(B[0]-A[0])*r;D[p+1]=A[1]+(B[1]-A[1])*r;D[p+2]=A[2]+(B[2]-A[2])*r;D[p+3]=sm(.02,.3,f)*255}}}
+ k.putImageData(I,0,0);fc.imageSmoothingEnabled=!pix;fc.drawImage(o,x0,base-bh*z+2,bw*z,bh*z)}
 function fireStep(dt){fT+=dt;const roll=S.phase=='roll',m=roll?mult:0,l=fireLv(m),win=roll&&chips*mult+S.pot+S.score>=foe().t,want=[l?FIRE[l-1][1]:0,win?Math.max(30,l?FIRE[l-1][1]*.8:0):0];
- if(l)fC[0]=FIRE[l-1][2];if(win)fC[1]=FIRE[Math.max(1,l-1)][2];for(let i=0;i<2;i++)fH[i]+=(want[i]-fH[i])*Math.min(1,dt*(want[i]>fH[i]?7:2.6));
+ if(l)fC[0]=FIRE[l-1][2];if(win)fC[1]=FIRE[Math.max(1,l-1)][2];for(let i=0;i<2;i++){fH[i]+=(want[i]-fH[i])*Math.min(1,dt*(want[i]>fH[i]?7:2.6));const T=fC[i].map(rgb),u=fH[i]<3?1:Math.min(1,dt*5);fR[i].forEach((c,k)=>{for(let e=0;e<3;e++)c[e]+=(T[k][e]-c[e])*u})}
  sFire($('ov').hidden?l:0);punch=Math.max(0,punch-dt*4.5);
  const mu=$('mu'),j=calm?0:Math.max(0,l-1)*.55;mu.style.transform=calm?'':`translate(${rnd(-j,j).toFixed(1)}px,${rnd(-j,j).toFixed(1)}px) scale(${(1+punch*.32).toFixed(3)}) rotate(${(punch*-4).toFixed(1)}deg)`;
  if(fH[0]<1&&fH[1]<1&&!embers.length){if(fcv.dataset.on){fc.setTransform(1,0,0,1,0,0);fc.clearRect(0,0,fcv.width,fcv.height);fcv.dataset.on=''}return}
  fcv.dataset.on='1';const d=fcv.height/150,pix=gfx=='pix';fc.setTransform(d,0,0,d,0,0);fc.clearRect(0,0,fcv.width/d,150);
- boxes.forEach((b,i)=>{if(fH[i]>1)flame(b,fH[i],fC[i],calm?1:fT+i*7,pix);if(!calm&&fH[i]>14&&Math.random()<dt*fH[i]*.55&&embers.length<50)embers.push({x:rnd(b.x,b.x+b.w),y:97-fH[i]*rnd(.2,.8),vx:rnd(-14,14),vy:-rnd(30,90),l:1,c:fC[i][1+(Math.random()*2|0)]})});
+ boxes.forEach((b,i)=>{if(fH[i]>1)flame(b,fH[i],i,calm?3:3+fT+i*7,pix);if(!calm&&fH[i]>14&&Math.random()<dt*fH[i]*.3&&embers.length<50)embers.push({x:rnd(b.x,b.x+b.w),y:97-fH[i]*rnd(.2,.8),vx:rnd(-14,14),vy:-rnd(30,90),l:1,c:fC[i][1+(Math.random()*2|0)]})});
  for(const e of embers){e.l-=dt*1.5;e.x+=(e.vx+Math.sin(fT*9+e.y)*12)*dt;e.y+=e.vy*dt;fc.globalAlpha=Math.max(0,Math.min(1,e.l*1.5));fc.fillStyle=e.c;const z=pix?4:1.4+e.l*1.8;fc.fillRect(pix?Math.round(e.x/4)*4:e.x,pix?Math.round(e.y/4)*4:e.y,z,z)}embers=embers.filter(e=>e.l>0);fc.globalAlpha=1}
 const fit=(e,t,i)=>{e.textContent=t;const w=(boxes[i]?.w||90)-16-(i&&S.phase=='roll'?38:0),k=w/(t.length*(gfx=='pix'?15:15.5));e.style.fontSize=k<1?Math.max(.45,k).toFixed(2)+'em':''};
 function live(){const t='×'+fmt(mult);if(t!=shown){if(S.phase=='roll'&&shown)punch=Math.min(1.2,punch+.55);shown=t;fit($('mu'),t,0)}fit($('ch'),fmt(chips),1);$('eb').style.width=Math.min(100,energy/eTop*100)+'%';
