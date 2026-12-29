@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
-<title>Подпольная луза</title>
-<meta name="description" content="Роуглайт-бильярд в подпольном баре: трюки, карты усиления и цепные реакции.">
+<title>FirePool</title>
+<meta name="description" content="FirePool: роуглайт-бильярд в подпольном баре: трюки, карты усиления и цепные реакции.">
 <meta name="theme-color" content="#f1e3c2">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -130,9 +130,10 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .home #card{--t:min(100vw,460px,62vh);position:relative;height:100%;min-height:470px;margin:auto;padding:0;gap:0;background:var(--r);box-shadow:none;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;width:min(560px,100%)}
 .home .scene{position:relative;min-height:0}.home .scene>svg{position:absolute;left:50%;bottom:0;height:100%;min-width:100%;transform:translateX(-50%)}
 .home h1{position:absolute;left:0;right:0;top:10px;color:var(--p);text-align:center;font-weight:700}
-.home h1 span{display:flex;justify-content:center;align-items:center;font-size:calc(var(--t)*.141);line-height:1.16}.home h1 svg{height:.82em;width:.82em;margin:0 .025em;flex:none}
-.home h1 em{display:block;font-style:normal;font-size:calc(var(--t)*.418);line-height:1.02}
-.home .port{position:absolute;left:47%;transform:translateX(-50%);bottom:0;height:min(64%,calc(100% - var(--t)*.5));max-width:none}
+.home h1 span{display:flex;justify-content:center;align-items:center;font-size:calc(var(--t)*.35);line-height:.9}.home h1 svg{height:.83em;width:.83em;margin:0 .018em;flex:none}
+/* внутри букв FIRE напечатан огонь */
+.home h1 em{display:block;width:max-content;margin:auto;font-style:normal;font-size:calc(var(--t)*.4);line-height:.88;letter-spacing:.045em;padding-left:.045em;background:var(--p) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 200%22 preserveAspectRatio=%22none%22%3E%3Cpath fill=%22%23efa32c%22 d=%22M0 200V104Q14 96 16 66Q34 88 30 118Q44 104 44 82Q66 112 60 140Q78 118 72 78Q92 58 90 24Q118 62 108 104Q122 96 124 78Q142 108 134 136Q152 124 150 96Q170 74 164 44Q194 78 184 122Q198 112 200 90Q218 118 212 142Q230 120 226 86Q246 62 242 30Q270 68 262 112Q276 104 278 84Q294 110 290 136Q308 118 304 88Q322 70 320 44Q346 80 340 122Q352 110 354 92Q370 112 368 134Q384 112 382 84Q396 96 400 112V200Z%22/%3E%3Cpath fill=%22%23e2621c%22 d=%22M0 200V150Q16 144 20 122Q36 146 32 168Q58 160 80 116Q100 140 98 166Q116 160 122 138Q138 160 138 176Q160 158 166 118Q186 142 184 172Q200 164 204 146Q218 164 218 178Q240 158 246 112Q266 142 262 170Q278 162 282 140Q296 160 296 176Q316 156 322 116Q342 144 338 172Q354 164 358 144Q372 158 374 174Q390 160 400 146V200Z%22/%3E%3C/svg%3E") 0 100%/100% 78% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.home .port{position:absolute;left:47%;transform:translateX(-50%);bottom:0;height:min(64%,calc(100% - var(--t)*.64));max-width:none}
 .home .panel{position:relative;background:var(--p);color:var(--k);padding:10px 12px 12px;display:grid;gap:8px}
 .home .panel::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:15px;background:var(--k);clip-path:polygon(0 38%,6% 20%,13% 45%,21% 12%,29% 40%,38% 24%,46% 50%,55% 16%,63% 42%,72% 20%,80% 48%,88% 14%,95% 36%,100% 22%,100% 100%,0 100%)}
 .home .panel::after{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 2px);height:10px;background:var(--p);clip-path:polygon(0 38%,6% 20%,13% 45%,21% 12%,29% 40%,38% 24%,46% 50%,55% 16%,63% 42%,72% 20%,80% 48%,88% 14%,95% 36%,100% 22%,100% 100%,0 100%)}
@@ -141,7 +142,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .home nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));z-index:1}.home nav button{background:none;color:var(--k);padding:2px;min-height:45px;font-size:17px;clip-path:none;line-height:1.1}.home nav small{display:block;font:500 13px/1.1 var(--hd);color:var(--mut)}
 .home .foot{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;padding:0 4px;z-index:1}.home .purse canvas{width:22px;height:22px}.home .purse b{font-size:18px}
 @media (max-height:640px){.home #go{min-height:58px;font-size:32px}.home nav button{min-height:44px}.home .panel{gap:5px;padding-bottom:8px}}
-@media (max-height:720px){.hi{display:none}.bill{height:204px}.bill .port{height:158px}#card{gap:11px}.goal{font-size:48px}.how{gap:8px}}
+@media (max-height:720px){.bill{height:204px}.bill .port{height:158px}#card{gap:11px}.goal{font-size:48px}.how{gap:8px}}
 @media (max-height:660px){.bill{height:168px}.bill .port{height:122px}.quo{font-size:16px}.how li{font-size:14.5px;line-height:1.28}}
 @media (max-width:350px){#hud{grid-template-columns:118px minmax(0,1fr);gap:8px}#en{font-size:12px;gap:7px 5px}#shots i{width:13px;height:13px}#take{padding:4px 10px 5px}#take span{font-size:17px}}
 @media (min-width:600px){#foe{padding:0 14px}}
@@ -159,6 +160,6 @@ html,body{overscroll-behavior:none;touch-action:manipulation}
 <div id="toast" role="status" hidden></div>
 <div id="ov"><div id="card" role="dialog" aria-modal="true"></div></div>
 <script src="telegram-web-app.js"></script>
-<script>window.VER="e112b48c"</script>
-<script src="tg.js?v=e112b48c"></script>
+<script>window.VER="a75e46f4"</script>
+<script src="tg.js?v=a75e46f4"></script>
 </body></html>
