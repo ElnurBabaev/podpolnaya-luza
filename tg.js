@@ -29,6 +29,8 @@ if(inTG){tgTry(()=>TG.ready());tgTry(()=>TG.expand());
  if(since('6.1')){tgTry(()=>TG.setHeaderColor('#f1e3c2'));tgTry(()=>TG.setBackgroundColor('#f1e3c2'))}
  if(since('7.10'))tgTry(()=>TG.setBottomBarColor('#f1e3c2'));
  document.documentElement.classList.add('tg');
+ // позвать друзей: Telegram сам покажет выбор чата
+ window.tgShare=t=>tgTry(()=>TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent('https://t.me/fire_pool_bot')+'&text='+encodeURIComponent(t)));
  // высоте от Telegram не верим: после сворачивания она остаётся от маленького окна. Размер берём у страницы, а здесь только просим развернуть и перерисовываем
  const wake2=()=>{tgTry(()=>{if(!TG.isExpanded)TG.expand()});for(const t of[60,350,900])setTimeout(()=>dispatchEvent(new Event('resize')),t)};
  for(const e of['activated','safeAreaChanged','contentSafeAreaChanged'])tgTry(()=>TG.onEvent(e,wake2));
