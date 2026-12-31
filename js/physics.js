@@ -72,7 +72,7 @@ function blast(b, n, rad, big) {
         q.glow = 1;
         if (has('carpet') && q.k != 'cue' && q.k != 'bomb' && !q.lit) {
           q.lit = true;
-          q.fuse = rnd(0.18, 0.45);
+          q.fuse = grnd(0.18, 0.45);
         }
       }
     }
@@ -273,8 +273,8 @@ function step(dt) {
         const o = g == a ? b : a;
         if (g.cd <= 0 && o.k != 'ghost' && Math.hypot(o.vx, o.vy) > 60) {
           g.cd = 0.35;
-          g.vx = o.vx * 0.85 + rnd(-60, 60);
-          g.vy = o.vy * 0.85 + rnd(-60, 60);
+          g.vx = o.vx * 0.85 + grnd(-60, 60);
+          g.vy = o.vy * 0.85 + grnd(-60, 60);
           g.glow = o.glow = 1;
           play('whoosh', { g: 0.3, x: g.x, r: rnd(0.9, 1.3) });
           add(30 + 20 * has('spirit'), g.x, g.y);
@@ -398,7 +398,7 @@ function pocket(b, i) {
   }
   if (gun) {
     b.shots++;
-    const t = Math.atan2(H / 2 - p[1] + rnd(-120, 120), W / 2 - p[0]);
+    const t = Math.atan2(H / 2 - p[1] + grnd(-120, 120), W / 2 - p[0]);
     b.x = p[0] + Math.cos(t) * (p[2] + 12);
     b.y = p[1] + Math.sin(t) * (p[2] + 12);
     b.vx = Math.cos(t) * 1050;

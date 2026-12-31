@@ -187,21 +187,53 @@ function putCue() {
   let x = W / 2,
     y = H - 150;
   for (let i = 0; i < 60 && balls.some(b => Math.hypot(b.x - x, b.y - y) < b.r + R + 3); i++) {
-    x = rnd(60, W - 60);
-    y = rnd(H - 210, H - 60);
+    x = grnd(60, W - 60);
+    y = grnd(H - 210, H - 60);
   }
   balls.push(mk('cue', x, y));
+}
+const setPock = () => POCK.forEach((p, i) => (p[2] = (i < 4 ? 27 : 25) + (has('wide') ? 1 + 2 * has('wide') : 0)));
+// Стол целиком для сохранения. Координаты округляются и у живых шаров: удар после загрузки обязан совпасть с прерванным
+const r2 = v => Math.round(v * 100) / 100,
+  dollR = lv => (lv == 3 ? R : lv == 2 ? 8.6 : 6.6);
+function packTable() {
+  return {
+    b: balls.map(b => {
+      b.x = r2(b.x);
+      b.y = r2(b.y);
+      return [b.k, b.x, b.y, COL.indexOf(b.c), b.lv, b.ord | 0];
+    }),
+    o: orders().map(o => (o ? o.p : -1)),
+    k: brk ? 1 : 0,
+  };
+}
+function unpackTable(t) {
+  fx = [];
+  sparks = [];
+  setPock();
+  balls = t.b.map(([k, x, y, c, lv, ord]) =>
+    mk(k, x, y, { c: COL[c] || COL[0], lv, ord, r: k == 'doll' ? dollR(lv) : R }),
+  );
+  [order, order2] = t.o.map((p, i) => {
+    const b = p < 0 ? null : balls.find(q => q.ord === i + 1);
+    return b ? { b, p, id: i + 1 } : null;
+  });
+  brk = !!t.k;
+  chips = 0;
+  mult = startM();
+  energy = eTop = startE();
+  paint();
 }
 function table() {
   balls = [];
   fx = [];
   sparks = [];
-  POCK.forEach((p, i) => (p[2] = (i < 4 ? 27 : 25) + (has('wide') ? 1 + 2 * has('wide') : 0)));
+  setPock();
   S.seen = [];
   S.rush = S.used = 0;
   S.safe = S.swept = false;
-  S.tilt = (pick([0, 1, 2, 3]) * Math.PI) / 2;
-  S.eat = pick([0, 1]);
+  S.tilt = (gpick([0, 1, 2, 3]) * Math.PI) / 2;
+  S.eat = gpick([0, 1]);
   newRule();
   putCue();
   rack();

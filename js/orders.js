@@ -63,19 +63,19 @@ function newOrder() {
   for (const b of balls) b.ord = 0;
   const all = brk ? [] : plays();
   if (all.length) {
-    const o = pick(all.slice(0, 5));
+    const o = gpick(all.slice(0, 5));
     o.b.ord = 1;
     order = { b: o.b, p: o.p, id: 1 };
     if (has('client')) {
       const q = all.filter(x => x.b != o.b).slice(0, 5);
       if (q.length) {
-        const z = pick(q);
+        const z = gpick(q);
         z.b.ord = 2;
         order2 = { b: z.b, p: z.p, id: 2 };
       }
     }
   }
-  if (has('hole')) S.hole = order ? order.p : pick([0, 1, 2, 3].filter(i => !eats(i)));
+  if (has('hole')) S.hole = order ? order.p : gpick([0, 1, 2, 3].filter(i => !eats(i)));
 }
 const TK = {
   'Заказ': () => 5 + 3 * has('tip'),

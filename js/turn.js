@@ -28,6 +28,10 @@ function shoot(a, p) {
   if (S.phase != 'aim') return;
   const c = cue();
   if (!c) return;
+  // в памяти телефона лежит стол до удара и сам удар: закрыл игру на полпути — он повторится, а не пропадёт
+  S.sh = { a, p };
+  keepRun();
+  delete S.sh;
   S.phase = 'roll';
   S.shots--;
   inc('shots');
@@ -141,7 +145,7 @@ function endShot() {
     for (; n <= foe().lv; n++) {
       const t = balls.filter(b => b.k != 'cue');
       if (t.length < 3) break;
-      const b = pick(t);
+      const b = gpick(t);
       balls.splice(balls.indexOf(b), 1);
       burst(b.x, b.y, PAP, 12);
       pop(b.x, b.y, 'Стащил!', PAP, 20);
@@ -161,11 +165,11 @@ function endShot() {
     pop(W / 2, H * 0.82, LAYS[S.lay][0], PAP, 24);
   }
   for (let k = 0; k < 20; k++) separate();
-  S.tilt = (pick([0, 1, 2, 3]) * Math.PI) / 2;
+  S.tilt = (gpick([0, 1, 2, 3]) * Math.PI) / 2;
   S.phase = 'aim';
   if (kingNow()) {
     newRule();
-    S.eat = pick([0, 1]);
+    S.eat = gpick([0, 1]);
   }
   newOrder();
   if (foe().b == 'tilt' || kingNow()) paint();
@@ -204,8 +208,12 @@ function lose() {
 }
 let runWas = '';
 function keepRun() {
-  const on = ['aim', 'roll', 'card', 'shop', 'won', 'intro', 'path'].includes(S.phase),
-    v = on ? JSON.stringify(S) : S.phase == 'over' ? '-' : '';
+  if (S.phase == 'roll') return;
+  const on = ['aim', 'card', 'shop', 'won', 'intro', 'path'].includes(S.phase);
+  S.gs = gs;
+  if (S.phase == 'aim' || S.phase == 'intro') S.tb = packTable();
+  else delete S.tb;
+  const v = on ? JSON.stringify(S) : S.phase == 'over' ? '-' : '';
   if (v && v != runWas) {
     runWas = v;
     store.set('luza.run', v);

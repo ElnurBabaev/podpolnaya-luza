@@ -16,19 +16,19 @@ const LAYS = {
     'Шары у луз',
     n => {
       const o = [],
-        P0 = [
+        P0 = shuf([
           [32, 32, 1, 1],
           [W - 32, 32, -1, 1],
           [28, H / 2, 1, -0.5],
           [W - 28, H / 2, -1, -0.5],
           [32, H - 32, 1, -1],
           [W - 32, H - 32, -1, -1],
-        ].sort(() => Math.random() - 0.5);
+        ]);
       for (let q = 0; o.length < n; q++)
         for (const [x, y, a, b] of P0) {
           if (o.length >= n) break;
           const e = q * 30;
-          o.push([x + a * (e + rnd(0, 14)), y + b * (e + rnd(0, 14))]);
+          o.push([x + a * (e + grnd(0, 14)), y + b * (e + grnd(0, 14))]);
         }
       return o;
     },
@@ -37,8 +37,8 @@ const LAYS = {
     'Цепочка',
     n => {
       const o = [],
-        f = pick([-1, 1]),
-        h = rnd(30, 70);
+        f = gpick([-1, 1]),
+        h = grnd(30, 70);
       for (let i = 0; i < n; i++) {
         const row = (i / 11) | 0,
           t = (i % 11) / (Math.min(n, 11) - 1 || 1);
@@ -51,17 +51,17 @@ const LAYS = {
     'Вокруг бомбы',
     n => {
       const o = [[W / 2, 190]],
-        t = rnd(0, 1);
+        t = grnd(0, 1);
       o.push(...arc(W / 2, 190, 62, Math.min(6, n - 1), t));
       if (n > 7) o.push(...arc(W / 2, 190, 108, Math.min(9, n - 7), t));
-      while (o.length < n) o.push([rnd(40, W - 40), rnd(330, 360)]);
+      while (o.length < n) o.push([grnd(40, W - 40), grnd(330, 360)]);
       return o;
     },
   ],
   piles: [
     'Две кучки',
     n => {
-      const f = pick([0, 1]),
+      const f = gpick([0, 1]),
         k = n >> 1;
       return [...spiral(f ? 95 : 265, 120, n - k, 38), ...spiral(f ? 265 : 95, 255, k, 38)];
     },
@@ -69,18 +69,18 @@ const LAYS = {
   stairs: [
     'Лесенка',
     n => {
-      const f = pick([-1, 1]);
+      const f = gpick([-1, 1]);
       return Array.from({ length: n }, (_, i) => {
         const r = (i / 8) | 0,
           q = i % 8;
-        return [W / 2 + f * (-125 + q * 36 + r * 14), (n > 16 ? 50 : 80) + q * 34 - r * 40 + (r ? 0 : rnd(-4, 4))];
+        return [W / 2 + f * (-125 + q * 36 + r * 14), (n > 16 ? 50 : 80) + q * 34 - r * 40 + (r ? 0 : grnd(-4, 4))];
       });
     },
   ],
   wall: [
     'Стена с дырой',
     n => {
-      const g = [1, 2, 3, 4, 5, 6, 7, 8].sort(() => Math.random() - 0.5)[0],
+      const g = gpick([1, 2, 3, 4, 5, 6, 7, 8]),
         o = [];
       for (let r = 0; o.length < n; r++)
         for (let i = 0; i < 10 && o.length < n; i++)
@@ -92,7 +92,7 @@ const LAYS = {
     'Подкова',
     n => {
       const k = Math.min(n, 13),
-        f = rnd(-0.12, 0.12),
+        f = grnd(-0.12, 0.12),
         o = Array.from({ length: k }, (_, i) => {
           const t = 2.36 + f + (i / (k - 1 || 1)) * 4.71;
           return [W / 2 + Math.cos(t) * 112, 195 + Math.sin(t) * 112];
@@ -118,7 +118,7 @@ const LAYS = {
     'Крест',
     n => {
       const o = [[W / 2, 195]],
-        t = pick([0, 0.785]);
+        t = gpick([0, 0.785]);
       for (let q = 1; o.length < n && q < 4; q++)
         for (let i = 0; i < 4 && o.length < n; i++)
           o.push([W / 2 + Math.cos(t + i * 1.571) * 44 * q, 195 + Math.sin(t + i * 1.571) * 44 * q]);
@@ -134,7 +134,7 @@ const LAYS = {
     'Улитка',
     n => {
       const o = [];
-      let t = rnd(0, 6.28),
+      let t = grnd(0, 6.28),
         q = n < 10 ? 34 : 24;
       for (let i = 0; i < n; i++) {
         o.push([W / 2 + Math.cos(t) * q, 190 + Math.sin(t) * q]);
@@ -149,8 +149,8 @@ const LAYS = {
     n => {
       const o = [];
       for (let i = 0; o.length < n && i < 4000; i++) {
-        const x = rnd(36, W - 36),
-          y = rnd(36, H - 190),
+        const x = grnd(36, W - 36),
+          y = grnd(36, H - 190),
           m = i < 2000 ? 52 : 30;
         if (o.every(q => Math.hypot(q[0] - x, q[1] - y) > m)) o.push([x, y]);
       }
@@ -175,24 +175,24 @@ function rack() {
     k => k != S.lay && !(S.fst && k == 'pyr') && (k != 'bomb' || S.deck.includes('bomb')),
   );
   for (let t = 0; t < 12; t++) {
-    S.lay = pick(names);
-    const d = [...S.deck].sort(() => Math.random() - 0.5);
+    S.lay = gpick(names);
+    const d = shuf([...S.deck]);
     if (S.lay == 'bomb') {
       d.splice(d.indexOf('bomb'), 1);
       d.unshift('bomb');
     }
     balls = c ? [c] : [];
     const fix = S.lay == 'pock' || S.lay == 'pyr',
-      mir = pick([1, -1]),
-      sx = fix ? 0 : rnd(-18, 18),
-      sy = fix ? 0 : 14 + rnd(-26, 20),
+      mir = gpick([1, -1]),
+      sx = fix ? 0 : grnd(-18, 18),
+      sy = fix ? 0 : 14 + grnd(-26, 20),
       j = S.lay == 'pyr' ? 0 : 2.5,
-      q0 = rnd(0, 7) | 0;
+      q0 = grnd(0, 7) | 0;
     LAYS[S.lay]
       [1](d.length)
       .forEach(([x, y], i) =>
         balls.push(
-          mk(d[i], W / 2 + (x - W / 2) * mir + sx + rnd(-j, j), y + sy + rnd(-j, j), { c: COL[(i + q0) % 7] }),
+          mk(d[i], W / 2 + (x - W / 2) * mir + sx + grnd(-j, j), y + sy + grnd(-j, j), { c: COL[(i + q0) % 7] }),
         ),
       );
     for (let k = 0; k < 40; k++) separate();

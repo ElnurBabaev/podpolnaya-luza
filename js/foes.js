@@ -26,9 +26,10 @@ const face = k => (HOST.includes(k) ? `<img src="${src('h-' + k)}" alt="">` : RA
 const port = k => (HOST.includes(k) ? `<img class="port" src="${src('l-' + k)}" alt="">` : RAT);
 // хозяин на афише: лучи, портрет, имя
 const bill = (k, t) => `<div class="bill">${RAYS}${port(k)}<h2>${t}</h2></div>`;
+// первый босс втрое дороже четвёртой комнаты, дальше ступени примерно такие же
 const TGT = [
-  [1400, 2500, 4000, 8000, 45000],
-  [90000, 220000, 550000, 1400000, 5000000],
+  [1400, 2500, 4000, 8000, 24000],
+  [60000, 180000, 550000, 1400000, 5000000],
 ];
 // круг: четыре комнаты и пятый стол с боссом; с третьего круга суммы растут в 100 раз за круг
 const tgt = r => {
@@ -37,7 +38,7 @@ const tgt = r => {
   return c < 2 ? TGT[c][p] : TGT[1][p] * Math.pow(100, c - 1);
 };
 const newOrd = () => {
-  const mix = a => a.sort(() => Math.random() - 0.5);
+  const mix = a => shuf(a);
   return [...mix([1, 2, 3]), ...mix([4, 5])];
 };
 const FOES = [
@@ -114,6 +115,8 @@ const KING = {
 const KR = 14,
   kingNow = () => !!S.kg && S.round == KR;
 const bossOf = c => FOES[S.ord[(c - (S.kg && c > 2 ? 1 : 0)) % 5]];
+// кого ждать в конце круга: в третьем круге место босса может занять хозяин подполья
+const bossName = c => (c == 2 && (S.kg || P.st.fuses >= 6) ? KING : bossOf(c)).n;
 const HARD = 1.3; // злая комната: сумма больше и правило одного из боссов
 const ROSE = [
   'Новенький? Садись, милый. Проиграешь — помоешь стаканы.',
@@ -164,5 +167,5 @@ const held = () => {
   return f.b == 'bet' && S.shots > 0 ? Math.max(0, 2 + f.lv - (S.bs || 0)) : 0;
 };
 const newRule = () => {
-  S.kb = pick(['tilt', 'dark', 'eat'].filter(b => b != S.kb));
+  S.kb = gpick(['tilt', 'dark', 'eat'].filter(b => b != S.kb));
 };

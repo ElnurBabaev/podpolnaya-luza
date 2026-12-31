@@ -1153,6 +1153,7 @@ function frame(t) {
   GR.tick(dt);
   edgePow(dt);
   fireStep(dt);
-  draw();
+  // на главном экране стол закрыт целиком: не тратим на него батарею
+  if (S.phase != 'menu') draw();
   requestAnimationFrame(frame);
 }

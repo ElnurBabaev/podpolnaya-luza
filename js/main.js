@@ -154,11 +154,22 @@ function start() {
     delete S.nx;
     const ph = S.phase == 'event' ? 'shop' : S.phase;
     S.shots = Math.min(S.shots, maxS());
+    // карты и товары, которых в игре больше нет, из старых сохранений выбрасываем
+    for (const o of [S.cards, S.fused]) for (const k in o) if (!CARDS[k]) delete o[k];
+    if (S.pick) S.pick = S.pick.filter(k => CARDS[k]);
+    S.deck = S.deck.filter(k => BALL[k]);
+    S.offers = S.offers.filter(k => !k || item(k));
+    if (Number.isInteger(S.gs)) gs = S.gs;
     const u = S.used,
-      q = S.rush;
-    table();
-    S.used = u;
-    S.rush = q | 0;
+      q = S.rush,
+      kept = !!S.tb;
+    if (kept) unpackTable(S.tb);
+    else {
+      // сохранение старой версии: положения шаров в нём нет
+      table();
+      S.used = u;
+      S.rush = q | 0;
+    }
     hud();
     later = () => {
       S.phase = ph;
@@ -166,8 +177,16 @@ function start() {
       else if (ph == 'shop' || ph == 'event') hub();
       else if (ph == 'path') path();
       else if (ph == 'won') won();
-      else if (ph == 'intro') intro();
-      else {
+      else if (ph == 'intro') intro(kept);
+      else if (kept) {
+        const sh = S.sh;
+        delete S.sh;
+        note = sh ? 'Доигрываем прерванный удар' : '';
+        S.phase = 'aim';
+        go();
+        if (sh) shoot(sh.a, sh.p);
+        else hud();
+      } else {
         S.used = u || (S.shots < maxS() ? 1 : 0);
         chips = 0;
         mult = startM();
@@ -191,6 +210,7 @@ function start() {
 const hot = window.claude && window.claude.hot;
 load(pack);
 pics().then(() => {
+  if (window.loadFailed) return; // один из файлов не скачался, на экране уже просьба обновить
   if (hot && hot.ready) hot.ready(start);
   else start();
 });

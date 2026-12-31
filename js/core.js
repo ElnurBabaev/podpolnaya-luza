@@ -8,6 +8,25 @@ const $ = i => document.getElementById(i),
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rnd = (a, b) => a + Math.random() * (b - a),
   pick = a => a[(Math.random() * a.length) | 0];
+// Случайность игры живёт отдельно от искр и звуков и сохраняется вместе с забегом:
+// после перезагрузки прерванный удар доигрывается точно так же, как шёл
+let gs = (Math.random() * 2 ** 32) | 0;
+const grand = () => {
+  gs = (gs + 0x6d2b79f5) | 0;
+  let t = Math.imul(gs ^ (gs >>> 15), 1 | gs);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+};
+const grnd = (a, b) => a + grand() * (b - a),
+  gpick = a => a[(grand() * a.length) | 0];
+// честное перемешивание: у sort(() => Math.random() - 0.5) часть порядков выпадает чаще других
+const shuf = a => {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = (grand() * (i + 1)) | 0;
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
 const fmt = n => {
   n = Math.round(n);
   const f = (v, s) => v.toLocaleString('ru', { maximumFractionDigits: v < 100 ? 1 : 0 }) + ' ' + s;

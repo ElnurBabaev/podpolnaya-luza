@@ -29,7 +29,7 @@ function menu() {
   S.phase = 'menu';
   const h = later;
   show(
-    `${scene()}<div class="panel">${h ? `<button id="go">Продолжить<small>${where()}, ${foe().n}</small></button><button class="alt" id="nw">Новая игра</button>` : '<button id="go">Играть</button>'}<nav><button id="wd">Магазин</button><button id="rt">Рейтинг</button><button id="gl">Задания<small>${P.done.length} из ${GOALS.length}</small></button><button id="hw">Правила</button><button id="sb">Настройки</button><button id="wl">Стена славы<small>${P.st.fuses || 0} из 6</small></button></nav><div class="foot"><span>${best ? `Рекорд: ${best} ${pl(best, 'стол', 'стола', 'столов')}` : 'Бильярд с бомбами'}</span>${purse()}</div></div>`,
+    `${scene()}<div class="panel">${h ? `<button id="go">Продолжить<small>${where()}, ${foe().n}</small></button><button class="alt" id="nw">Новая игра</button>` : '<button id="go">Играть</button>'}<nav${window.RATE ? '' : ' class="five"'}><button id="wd">Магазин</button>${window.RATE ? '<button id="rt">Рейтинг</button>' : ''}<button id="gl">Задания<small>${P.done.length} из ${GOALS.length}</small></button><button id="hw">Правила</button><button id="sb">Настройки</button><button id="wl">Стена славы<small>${P.st.fuses || 0} из 6</small></button></nav><div class="foot"><span>${best ? `Рекорд: ${best} ${pl(best, 'стол', 'стола', 'столов')}` : 'Бильярд с бомбами'}</span>${purse()}</div></div>`,
   );
   $('ov').classList.add('home');
   if (document.activeElement) document.activeElement.blur();
@@ -56,7 +56,7 @@ function menu() {
     };
   }
   $('wd').onclick = () => ware('ball', menu);
-  $('rt').onclick = () => ranks(menu);
+  if (window.RATE) $('rt').onclick = () => ranks(menu);
   $('sb').onclick = () => settings(menu);
   $('hw').onclick = () => help(menu);
   $('gl').onclick = () => tasks(menu);
@@ -76,7 +76,30 @@ const pl = (n, a, b, c) =>
   n % 10 == 1 && n % 100 != 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
 const where = () =>
   `Круг ${((S.round / 5) | 0) + 1}, ${S.round % 5 == 4 ? 'босс' : 'комната ' + ((S.round % 5) + 1) + ' из 4'}`;
-function intro() {
+// Правила вводятся по одному-три за комнату. Урок комнаты виден, пока её ни разу не прошли
+const LESSONS = [
+  [
+    ['cue', 'Удар', 'потяни палец назад в любом месте экрана и отпусти'],
+    ['plain', 'Заказ', 'подсвеченный шар в подсвеченную лузу даёт ×5'],
+    ['coin', 'Банк', 'очки за удар копятся в банке. Нажми «Забрать», пока биток не упал в лузу и не сжёг их'],
+  ],
+  [
+    ['plain', 'Точный удар', 'шар от битка сразу упал в лузу. После него ещё 5 шаров умножают счёт'],
+    ['energy', 'Энергия', 'каждый стук её тратит, каждый забитый шар добавляет. Кончилась — шары встают'],
+    ['ball:classic', 'Промах', 'теперь удар без забитых шаров сжигает четверть банка'],
+  ],
+  [
+    ['trail:fire', 'Риск', 'не забирай банк и забивай подряд: каждый следующий удар начнётся с множителем выше'],
+    ['doll', 'Трюки', 'от борта, дуплет, передача, два шара за удар. Все они умножают друг друга'],
+  ],
+  [['chip', 'Слияние', 'у парных карт три уровня. Доведи обе до третьего, и они станут суперкартой']],
+];
+const lesson = () =>
+  S.round < LESSONS.length && (P.st.foes || 0) <= S.round
+    ? `<ul class="how">${LESSONS[S.round].map(([k, t, d]) => `<li>${can(k)}<span><b>${t}:</b> ${d}</span></li>`).join('')}</ul>`
+    : '';
+// kept — стол уже восстановлен из сохранения, расставлять заново не надо
+function intro(kept) {
   payT = 0;
   $('take').classList.remove('bump');
   if (S.round == KR && !S.kg && P.st.fuses >= 6) S.kg = 1;
@@ -84,11 +107,11 @@ function intro() {
   S.score = S.pot = S.heat = S.bs = 0;
   S.shots = maxS();
   note = '';
-  table();
+  if (!kept) table();
   hud();
   const f = foe();
   show(
-    `${bill(f.a, f.n)}<p class="ctr sm">${where()}${f.boss ? '' : `. Дальше босс: ${bossOf(f.c).n}`}</p><p class="quo">«${f.s}»</p><div class="need"><span>Набери<br>за ${S.shots} ${pl(S.shots, 'удар', 'удара', 'ударов')}</span><b class="goal">${fmt(f.t)}</b></div>${f.r ? `<p class="law"><strong>${S.hard ? 'Злое правило' : 'Правило босса'}</strong>${f.ir || f.r}</p>` : ''}<p class="ctr sm">Расстановка: ${LAYS[S.lay][0].toLowerCase()}</p>${!P.st.shots && !S.round ? `<ul class="how"><li>${can('plain')}<span><b>Точный удар:</b> шар от битка сразу в лузу. Он зажигает цепочку, и ещё 5 шаров умножают счёт</span></li><li>${can('coin')}<span><b>Заказ:</b> подсвеченный шар в подсвеченную лузу, ×5</span></li><li>${can('cue')}<span><b>Забери</b> очки или рискуй дальше. Биток в лузе сжигает банк</span></li></ul>` : ''}${mine()}<button id="go">Играть</button>`,
+    `${bill(f.a, f.n)}<p class="ctr sm">${where()}${f.boss ? '' : `. Дальше босс: ${bossName(f.c)}`}</p><p class="quo">«${f.s}»</p><div class="need"><span>Набери<br>за ${S.shots} ${pl(S.shots, 'удар', 'удара', 'ударов')}</span><b class="goal">${fmt(f.t)}</b></div>${f.r ? `<p class="law"><strong>${S.hard ? 'Злое правило' : 'Правило босса'}</strong>${f.ir || f.r}</p>` : ''}<p class="ctr sm">Расстановка: ${LAYS[S.lay][0].toLowerCase()}</p>${lesson()}${mine()}<button id="go">Играть</button>`,
   );
   $('go').onclick = () => {
     wake();
@@ -125,7 +148,7 @@ function won() {
     store.set('luza.best', best);
   }
   S.phase = 'card';
-  S.msg = `+${pay} ${pl(pay, 'жетон', 'жетона', 'жетонов')} на вечер и +${cn(gold)} в копилку${boss ? '. Босс обыгран! Следующий круг злее, а карты сейчас только редкие' : S.round % 5 == 4 ? `. Впереди босс: ${bossOf((S.round / 5) | 0).n}` : ''}${kingNext() ? '. Но за дверью ждёт хозяин подполья' : ''}`;
+  S.msg = `+${pay} ${pl(pay, 'жетон', 'жетона', 'жетонов')} на вечер и +${cn(gold)} в копилку${boss ? '. Босс обыгран! Следующий круг злее, а карты сейчас только редкие' : S.round % 5 == 4 ? `. Впереди босс: ${bossName((S.round / 5) | 0)}` : ''}`;
   deal(hard || boss);
   if (hard) S.msg += '. За злую комнату карты только редкие и легендарные';
   topOf(evening());
@@ -184,7 +207,7 @@ function path() {
   S.phase = 'path';
   keepRun();
   const p = S.round % 5,
-    boss = bossOf((S.round / 5) | 0).n;
+    boss = bossName((S.round / 5) | 0);
   const door = h => {
     S.hard = h;
     const f = foe(),
@@ -454,7 +477,7 @@ function roll() {
     ...Object.keys(BALL).filter(() => S.deck.length < 20),
     ...Object.keys(MOD).filter(k => S.mods[k] < MOD[k][3]),
   ];
-  S.offers = all.sort(() => Math.random() - 0.5).slice(0, 4);
+  S.offers = shuf(all).slice(0, 4);
 }
 const item = k => BALL[k] || MOD[k];
 function buy(i) {

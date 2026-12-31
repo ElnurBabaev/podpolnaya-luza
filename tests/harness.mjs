@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
-export const FILES = eval(/const FILES=(\[[^\]]+\])/.exec(read('tg.js'))[1]);
+export const FILES = eval(/const FILES ?= ?(\[[^\]]+\])/.exec(read('tg.js'))[1]);
 
 const noop = () => {};
 const canvas2d = () =>
@@ -55,8 +55,14 @@ export async function boot({ storage = new Map(), seed = 1 } = {}) {
     },
     addEventListener: noop,
     requestAnimationFrame: noop,
-    ResizeObserver: class { observe() {} },
-    Image: class { set src(_) { this.onload?.(); } },
+    ResizeObserver: class {
+      observe() {}
+    },
+    Image: class {
+      set src(_) {
+        this.onload?.();
+      }
+    },
     performance: { now: () => 0 },
     getComputedStyle: () => ({ fontSize: '16px' }),
     setTimeout: noop,
@@ -78,4 +84,6 @@ export async function boot({ storage = new Map(), seed = 1 } = {}) {
 }
 // докатить текущий удар до конца
 export const settle = g =>
-  g.run(`{let n=0;while(S.phase=='roll'&&n++<20000){step(DT);if(!moving())endShot()}if(n>=20000)throw Error('шары не встали')}`);
+  g.run(
+    `{let n=0;while(S.phase=='roll'&&n++<20000){step(DT);if(!moving())endShot()}if(n>=20000)throw Error('шары не встали')}`,
+  );
