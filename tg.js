@@ -46,4 +46,11 @@ if(RATE_URL)window.RATE=(()=>{let sent='';
   try{const a=await fetch(RATE_URL,{method:'POST',body:JSON.stringify({d:TG.initData,...m,...(h==null?{}:{h})}),signal:c.signal}),d=await a.json();if(d.err)throw Error(d.err);sent=m.r+':'+m.s;ls.set('luza.sent',sent);return d}finally{clearTimeout(t)}};
  // в фоне отправляем, только если результат вырос
  return{load:ask,push(){const m=mine();if(inTG&&(m.r||m.s)&&m.r+':'+m.s!=(sent||ls.get('luza.sent')))ask().catch(e=>console.warn('рейтинг',e.message))}}})();
-hydrate().then(()=>{if(window.RATE)RATE.push();const s=document.createElement('script');s.src='game.js?v='+(window.VER||'');document.body.append(s)});
+// файлы игры, порядок важен: они делят общую область видимости, как раньше один game.js
+const FILES=['core','art','foes','state','profile','orders','cards','layouts','sound','physics','turn','screens','draw','menus','main'];
+const fileUrl=f=>`js/${f}.js?v=${window.VER||''}`;
+// пока ждём облако, файлы уже качаются
+for(const f of FILES){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=fileUrl(f);document.head.append(l)}
+let failed=false;
+const loadFail=()=>{if(failed)return;failed=true;const c=document.getElementById('card');c.innerHTML='<h2 class="ctr">Не загрузилось</h2><p class="ctr">Проверь интернет и попробуй ещё раз.</p><button id="rl">Обновить</button>';document.getElementById('rl').onclick=()=>location.reload()};
+hydrate().then(()=>{if(window.RATE)RATE.push();for(const f of FILES){const s=document.createElement('script');s.async=false;s.onerror=loadFail;s.src=fileUrl(f);document.body.append(s)}});
