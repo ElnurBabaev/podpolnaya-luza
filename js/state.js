@@ -107,6 +107,8 @@ const base0 = () => ({
   safe: false,
   swept: false,
   kg: 0,
+  vic: 0,
+  win: 0,
   kb: 'tilt',
   bs: 0,
   v: 3,
@@ -130,7 +132,7 @@ let S = fresh(),
   scratch = false,
   near = false,
   best = +store.get('luza.best') || 0;
-const maxS = () => Math.max(1, 5 - has('allin') - (S.kit == 'bomb' ? 1 : 0));
+const maxS = () => Math.max(1, 5 - has('allin') - (S.kit == 'bomb' ? 1 : 0) - (S.hard ? HARD.shots : 0));
 let eTop = 24;
 const POCK = [
   [-3, -3, 27],

@@ -44,18 +44,56 @@ test('уроки идут по комнатам и пропадают после
   assert.equal(at(4, 4), '');
 });
 
-test('в третьем круге объявлен тот босс, который придёт', async () => {
+test('десятый стол держит Дон Крысон, с шестью суперкартами он играет всерьёз', async () => {
   const g = await boot();
-  g.run('S=fresh();P.st.fuses=6');
-  assert.equal(g.run('bossName(2)'), 'Дон Крысон');
-  assert.notEqual(g.run('bossName(1)'), 'Дон Крысон');
+  g.run("P.st.shots=1;begin('wood');S.round=KR;intro()");
+  const [n, t, lv] = JSON.parse(g.run('JSON.stringify([foe().n,foe().t,foe().lv])'));
+  assert.deepEqual([n, lv], ['Дон Крысон', 0]);
+  g.run('P.st.fuses=6;intro()');
+  assert.equal(g.run('foe().n'), 'Дон Крысон всерьёз');
+  assert.ok(g.run('foe().t') > t);
+  // пять обычных боссов не пропадают: первый до Дона, остальные после
+  assert.equal(new Set(JSON.parse(g.run('JSON.stringify([0,2,3,4,5].map(c=>bossOf(c).n))'))).size, 5);
+});
+
+test('победа: закончить вечер или играть без конца, выбор переживает перезагрузку', async () => {
+  let g = await boot({ seed: 3 });
+  g.run("P.st.shots=1;begin('wood');S.round=KR;intro();S.phase='won';won()");
+  assert.equal(g.run('P.st.king'), 1);
+  assert.ok(g.run("P.own.includes('ball:king')"));
+  const coins = g.run('P.coins');
+  g = await boot({ seed: 4, storage: g.storage });
+  g.run('later()');
+  assert.match(g.els.card.innerHTML, /Подполье твоё/);
+  assert.equal(g.run('P.coins'), coins, 'награда выдаётся один раз');
+  const copy = new Map(g.storage);
+  g.els.fin.onclick();
+  assert.equal(g.storage.get('luza.run'), '-');
+  g = await boot({ seed: 5, storage: copy });
+  g.run('later()');
+  g.els.kk.onclick();
+  assert.equal(g.run('[S.phase,S.round,S.vic,S.win].join()'), 'card,10,1,0');
+  g.run('S.pot=S.score=0;over()');
+  assert.match(g.els.card.innerHTML, /всё равно твоё/);
+  assert.equal(g.run('P.top.w'), 1);
+});
+
+test('злая комната труднее: сумма, правило и удары', async () => {
+  const g = await boot();
+  g.run('S=fresh();S.round=1;S.hb=1');
+  const [t0, n0] = JSON.parse(g.run('JSON.stringify([foe().t,maxS()])'));
+  g.run('S.hard=1');
+  const [t1, n1, r] = JSON.parse(g.run('JSON.stringify([foe().t,maxS(),foe().r])'));
+  assert.ok(t1 >= t0 * 1.5);
+  assert.equal(n1, n0 - 1);
+  assert.equal(r, g.run('FOES[1].r[1]'));
 });
 
 test('случайные вечера: без зависаний, NaN и шаров за бортом', async () => {
   const g = await boot({ seed: 321 });
   for (let i = 0; i < 40; i++) {
     g.run(`S=fresh(pick(Object.keys(KITS)));S.round=Math.random()*24|0;S.hard=S.round%5<4&&Math.random()<.4?1:0;S.hb=1+(Math.random()*5|0);
-      if(S.round==KR&&Math.random()<.5)S.kg=1;for(let j=0;j<12;j++){const p=Object.keys(CARDS).filter(k=>!FUSE[k]&&!S.fused[k]&&has(k)<CARDS[k][3]);take1(pick(p))}
+      S.kg=+(Math.random()<.5);for(let j=0;j<12;j++){const p=Object.keys(CARDS).filter(k=>!FUSE[k]&&!S.fused[k]&&has(k)<CARDS[k][3]);take1(pick(p))}
       for(const m in MOD)S.mods[m]=Math.random()*(MOD[m][3]+1)|0;for(let j=0;j<6;j++)S.deck.push(pick(Object.keys(BALL)));S.shots=maxS();table();S.phase='aim'`);
     for (let q = 0; q < 6 && g.run('S.phase') == 'aim'; q++) {
       g.run('shoot(rnd(0,6.283),rnd(.2,1))');

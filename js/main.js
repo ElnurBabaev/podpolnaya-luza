@@ -173,7 +173,8 @@ function start() {
     hud();
     later = () => {
       S.phase = ph;
-      if (ph == 'card' && S.pick) cards();
+      if (ph == 'card' && S.win) crown();
+      else if (ph == 'card' && S.pick) cards();
       else if (ph == 'shop' || ph == 'event') hub();
       else if (ph == 'path') path();
       else if (ph == 'won') won();

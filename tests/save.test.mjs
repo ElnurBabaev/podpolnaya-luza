@@ -12,7 +12,7 @@ test('прерванный удар доигрывается точно так �
     '',
     "S.deck=['bomb','bomb','doll','doll','magnet','ghost','ghost','plain','plain'];S.mods.cannon=3;S.mods.spring=2;S.cards.carpet=1;table()",
     'S.round=4;S.ord=[1,2,3,4,5];S.shots=5;S.pot=700;S.cards={safe:1,coll:1,client:1};table()',
-    'S.round=14;S.kg=1;S.cards.hole=1;S.pot=9000;table()',
+    'S.round=9;S.kg=1;S.cards.hole=1;S.pot=9000;table()',
     'S.shots=1;S.pot=500',
   ];
   for (const [i, setup] of setups.entries())

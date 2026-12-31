@@ -529,7 +529,7 @@ function fusion(k, next) {
   const [a, b] = FUSE[k],
     art = (q, c) => `<span class="art ${c}" data-r="${CARDS[q][2]}">${cimg(q)}</span>`;
   show(
-    `<h2 class="ctr">Слияние!</h2><p class="ctr sm">${full() ? `Это последняя суперкарта за вечер: ${SUP} из ${SUP}` : `Суперкарта ${supers()} из ${SUP} за вечер`}</p><div class="fuse">${RAYS}${art(a, 'fa')}${art(b, 'fb')}<i class="fl"></i>${art(k, 'fz')}</div><div class="ctr fd"><strong>${CARDS[k][0]}</strong><p>${CARDS[k][1]}</p>${P.st['f:' + k] == 1 ? `<p class="new">${P.st.fuses >= 6 ? 'Стена славы собрана! Хозяин подполья ждёт тебя боссом третьего круга.' : `Новый портрет на стене славы: ${P.st.fuses} из 6`}</p>` : ''}</div><button id="fk">Беру!</button>`,
+    `<h2 class="ctr">Слияние!</h2><p class="ctr sm">${full() ? `Это последняя суперкарта за вечер: ${SUP} из ${SUP}` : `Суперкарта ${supers()} из ${SUP} за вечер`}</p><div class="fuse">${RAYS}${art(a, 'fa')}${art(b, 'fb')}<i class="fl"></i>${art(k, 'fz')}</div><div class="ctr fd"><strong>${CARDS[k][0]}</strong><p>${CARDS[k][1]}</p>${P.st['f:' + k] == 1 ? `<p class="new">${P.st.fuses >= 6 ? 'Стена славы собрана! Теперь Дон Крысон играет всерьёз.' : `Новый портрет на стене славы: ${P.st.fuses} из 6`}</p>` : ''}</div><button id="fk">Беру!</button>`,
   );
   play('trick', { g: 0.6, i: 4 });
   play('boom', { g: 0.7, d: calm ? 0 : 0.62 });

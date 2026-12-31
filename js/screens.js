@@ -74,8 +74,12 @@ function leave() {
 }
 const pl = (n, a, b, c) =>
   n % 10 == 1 && n % 100 != 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
-const where = () =>
-  `Круг ${((S.round / 5) | 0) + 1}, ${S.round % 5 == 4 ? 'босс' : 'комната ' + ((S.round % 5) + 1) + ' из 4'}`;
+const where = () => (S.round <= KR ? `Стол ${S.round + 1} из ${KR + 1}` : `Без конца, стол ${S.round + 1}`);
+// дорога вечера: столы, босс посередине и хозяин подполья в конце
+const road = () =>
+  S.round > KR
+    ? ''
+    : `<div class="road" aria-hidden="true">${Array.from({ length: KR + 1 }, (_, i) => `<i class="${i < S.round ? 'done' : i == S.round ? 'now' : ''}${i % 5 == 4 ? ' big' : ''}">${i == KR ? face('rat') : ''}</i>`).join('')}</div>`;
 // Правила вводятся по одному-три за комнату. Урок комнаты виден, пока её ни разу не прошли
 const LESSONS = [
   [
@@ -102,7 +106,7 @@ const lesson = () =>
 function intro(kept) {
   payT = 0;
   $('take').classList.remove('bump');
-  if (S.round == KR && !S.kg && P.st.fuses >= 6) S.kg = 1;
+  if (kingNow() && P.st.fuses >= 6) S.kg = 1;
   S.phase = 'intro';
   S.score = S.pot = S.heat = S.bs = 0;
   S.shots = maxS();
@@ -111,7 +115,7 @@ function intro(kept) {
   hud();
   const f = foe();
   show(
-    `${bill(f.a, f.n)}<p class="ctr sm">${where()}${f.boss ? '' : `. Дальше босс: ${bossName(f.c)}`}</p><p class="quo">«${f.s}»</p><div class="need"><span>Набери<br>за ${S.shots} ${pl(S.shots, 'удар', 'удара', 'ударов')}</span><b class="goal">${fmt(f.t)}</b></div>${f.r ? `<p class="law"><strong>${S.hard ? 'Злое правило' : 'Правило босса'}</strong>${f.ir || f.r}</p>` : ''}<p class="ctr sm">Расстановка: ${LAYS[S.lay][0].toLowerCase()}</p>${lesson()}${mine()}<button id="go">Играть</button>`,
+    `${bill(f.a, f.n)}${road()}<p class="ctr sm">${where()}${kingNow() ? '. Финал вечера' : f.boss ? '. Босс' : `. Дальше ${f.c == 1 ? 'финал' : 'босс'}: ${bossName(f.c)}`}</p><p class="quo">«${f.s}»</p><div class="need"><span>Набери<br>за ${S.shots} ${pl(S.shots, 'удар', 'удара', 'ударов')}</span><b class="goal">${fmt(f.t)}</b></div>${f.r ? `<p class="law"><strong>${S.hard ? 'Злое правило' : 'Правило босса'}</strong>${f.ir || f.r}</p>` : ''}<p class="ctr sm">Расстановка: ${LAYS[S.lay][0].toLowerCase()}</p>${lesson()}${mine()}<button id="go">Играть</button>`,
   );
   $('go').onclick = () => {
     wake();
@@ -131,6 +135,10 @@ function won() {
     f1 = kw && !P.own.includes('ball:king');
   if (kw) {
     inc('king');
+    if (S.kg) inc('king2');
+    S.vic = 1; // вечер выигран, что бы ни было дальше
+    S.win = f1 ? 2 : 1; // на экране победы ещё не выбрали, закончить или играть дальше
+    S.gold = gold;
     if (f1) P.own.push('ball:king');
   }
   S.money += pay;
@@ -153,7 +161,10 @@ function won() {
   if (hard) S.msg += '. За злую комнату карты только редкие и легендарные';
   topOf(evening());
   if (window.RATE) RATE.push();
-  kw ? crown(f1) : cards();
+  if (!kw) return cards();
+  play('trick', { g: 0.6, i: 4 });
+  play('total', { g: 0.7, i: 3, d: 0.3 });
+  crown();
 }
 /* ---------- выбор кия, развилка, случайные встречи ---------- */
 function begin(k) {
@@ -181,7 +192,7 @@ function kits(back) {
           o = kitOn(k);
         return `<button class="perk${o ? '' : ' lock'}" data-kit="${k}" ${o ? '' : 'disabled'} ${k == on ? 'data-own' : ''}><span class="art">${vs(q.i)}</span><span class="tx"><strong>${q.n}</strong>${o ? '' : `<small>Пройди ${q.need} ${pl(q.need, 'стол', 'стола', 'столов')} за вечер</small>`}${kitT(k)}</span></button>`;
       })
-      .join('')}</div><p class="sm">Кий остаётся с тобой до конца вечера.</p>`,
+      .join('')}</div><p class="sm">Кий остаётся с тобой до конца вечера: девять столов, а за десятым Дон Крысон.</p>`,
   );
   $('x').onclick = back;
   for (const b of $('card').querySelectorAll('[data-kit]'))
@@ -195,7 +206,6 @@ const hub = () => {
   S.phase = 'shop';
   shop();
 };
-const kingNext = () => S.round == KR && !!(S.kg || P.st.fuses >= 6);
 const onward = () => (S.round && S.round % 5 != 4 ? path() : intro());
 // две двери внутри круга: обычная комната у Розы или злая с правилом одного из боссов
 function path() {
@@ -211,12 +221,12 @@ function path() {
   const door = h => {
     S.hard = h;
     const f = foe(),
-      o = `<button class="door${h ? ' evil' : ''}" data-d="${h}"><span class="dp">${face(f.a)}</span><small>${h ? 'Злая комната' : 'Обычная комната'}</small><strong>${f.n}</strong><b>${fmt(f.t)}</b><span>${f.r || 'Без особых правил.'}</span><em>${h ? 'Награда: редкая или легендарная карта и +3 жетона' : 'Награда: карта на выбор'}</em></button>`;
+      o = `<button class="door${h ? ' evil' : ''}" data-d="${h}"><span class="dp">${face(f.a)}</span><small>${h ? 'Злая комната' : 'Обычная комната'}</small><strong>${f.n}</strong><b>${fmt(f.t)}</b><strong class="ds">${maxS()} ${pl(maxS(), 'удар', 'удара', 'ударов')}</strong><span>${f.r || 'Без особых правил.'}</span><em>${h ? 'Награда: редкая или легендарная карта и +3 жетона' : 'Награда: карта на выбор'}</em></button>`;
     S.hard = 0;
     return o;
   };
   show(
-    `<h2 class="ctr">Комната ${p + 1} из 4</h2><p class="ctr sm">В конце круга ждёт босс: <b>${boss}</b></p><div class="doors">${door(0)}${door(1)}</div>${mine()}`,
+    `<h2 class="ctr">Комната ${p + 1} из 4</h2>${road()}<p class="ctr sm">${where()}. В конце круга ждёт <b>${boss}</b></p><div class="doors">${door(0)}${door(1)}</div>${mine()}`,
   );
   for (const b of $('card').querySelectorAll('[data-d]'))
     b.onclick = () => {
@@ -231,7 +241,8 @@ const evening = () => ({
   s: S.bsh || 0,
   m: S.bm || 0,
   kit: S.kit,
-  f: foe().a,
+  f: S.vic && S.round == KR + 1 ? 'rat' : foe().a,
+  w: S.vic ? 1 : 0,
   c: Object.keys(S.cards).slice(0, 7),
   rec: S.rec || 0,
 });
@@ -353,11 +364,15 @@ async function drawPoster(d) {
   paper(14, PAP);
   x.textAlign = 'center';
   x.fillStyle = INK;
-  const big = d.r ? `${d.r} ${pl(d.r, 'стол', 'стола', 'столов')} за вечер` : 'Первый стол не сдался';
+  const big = d.w
+    ? 'Подполье твоё'
+    : d.r
+      ? `${d.r} ${pl(d.r, 'стол', 'стола', 'столов')} за вечер`
+      : 'Первый стол не сдался';
   fit(big.toUpperCase(), 124, 960);
   x.fillText(big.toUpperCase(), 540, 1008);
   x.fillStyle = '#a51f16';
-  const l2 = `Лучший удар ${fmt(d.s)}, множитель ×${fmt(d.m)}`;
+  const l2 = `${d.w ? `${d.r} ${pl(d.r, 'стол', 'стола', 'столов')} за вечер. ` : ''}Лучший удар ${fmt(d.s)}, множитель ×${fmt(d.m)}`;
   fit(l2, 54, 960, 600);
   x.fillText(l2, 540, 1080);
   // карты вечера
@@ -433,9 +448,11 @@ async function poster(d, back) {
     return;
   }
   if (id != posN) return;
-  const txt = d.r
-    ? `Мой вечер в FirePool: ${d.r} ${pl(d.r, 'стол', 'стола', 'столов')}, лучший удар ${fmt(d.s)}. Обыграешь?`
-    : 'Попробуй пройти первый стол в FirePool!';
+  const txt = d.w
+    ? `Дон Крысон обыгран! ${d.r} ${pl(d.r, 'стол', 'стола', 'столов')} за вечер в FirePool, лучший удар ${fmt(d.s)}. Повторишь?`
+    : d.r
+      ? `Мой вечер в FirePool: ${d.r} ${pl(d.r, 'стол', 'стола', 'столов')}, лучший удар ${fmt(d.s)}. Обыграешь?`
+      : 'Попробуй пройти первый стол в FirePool!';
   let url = '',
     file = null;
   try {
@@ -463,14 +480,27 @@ async function poster(d, back) {
   if ($('sh')) $('sh').onclick = () => navigator.share({ files: [file], text: txt }).catch(() => {});
   if ($('tgs')) $('tgs').onclick = () => window.tgShare(txt);
 }
-function crown(f1) {
+// победа: вечер выигран. Можно закончить на этом или играть дальше без конца
+function crown() {
   keepRun();
+  const f1 = S.win == 2,
+    n = P.st.king,
+    left = 6 - (P.st.fuses || 0),
+    d = evening();
   show(
-    `${bill('rat', 'Подполье твоё')}<p class="quo">«Сорок лет за этим столом. Ладно. Ключи на стойке, свет погасишь сам».</p>${f1 ? `<div class="prize">${can('ball:king')}<span><strong>Биток «Корона»</strong><br>Такой есть только у победителей. Надеть можно в магазине.</span></div>` : `<p class="ctr">Ты обыграл хозяина подполья уже ${P.st.king} ${pl(P.st.king, 'раз', 'раза', 'раз')}.</p>`}<button id="kk">Играть дальше</button>`,
+    `<div class="won">${bill('rat', 'Подполье твоё')}</div><p class="quo">«${S.kg ? 'Всерьёз, говоришь? Ну, снимаю корону. Носи.' : 'Сорок лет за этим столом. Ладно. Ключи на стойке, свет погасишь сам.'}»</p><ul class="pts"><li><span>Пройдено столов</span><b>${S.round}</b></li><li><span>Лучший удар</span><b>${fmt(d.s)}</b></li><li><span>Лучший множитель</span><b>×${fmt(d.m)}</b></li><li><span>В копилку</span><b>+${cn(S.gold || 0)}</b></li></ul>${f1 ? `<div class="prize">${can('ball:king')}<span><strong>Биток «Корона»</strong><br>Такой есть только у победителей. Надеть можно в магазине.</span></div>` : `<p class="ctr">Это победа номер <b>${n}</b>.</p>`}${left > 0 ? `<p class="sm ctr">Но это он ещё поддавался. Собери все шесть суперкарт (есть ${6 - left}), и Дон сыграет всерьёз.</p>` : ''}<button id="fin">Закончить победой</button><button class="alt" id="ps">Афиша победы</button><button class="alt" id="kk">Играть без конца</button>`,
   );
-  play('trick', { g: 0.6, i: 4 });
-  play('total', { g: 0.7, i: 3, d: 0.3 });
-  $('kk').onclick = () => cards();
+  $('fin').onclick = () => {
+    S.phase = 'over';
+    keepRun();
+    later = null;
+    menu();
+  };
+  $('ps').onclick = () => poster(d, crown);
+  $('kk').onclick = () => {
+    S.win = 0;
+    cards();
+  };
 }
 function roll() {
   const all = [
@@ -533,7 +563,7 @@ function over() {
   topOf(pd);
   const f = foe();
   show(
-    `${bill(f.a, 'Стол за хозяином')}<p class="quo">${f.n} забирает кий до завтра.</p><p class="ctr">Набрано <b>${fmt(S.score)}</b> из <b>${fmt(f.t)}</b>. Пройдено столов: <b>${S.round}</b>, рекорд: <b>${best}</b>.</p>${mine()}<div class="row"><span>В копилке</span>${purse()}</div><button id="go">Ещё вечер</button><button class="alt" id="ps">Афиша вечера</button><button class="alt" id="mm">Главный экран</button>`,
+    `${S.vic ? bill('rat', 'Подполье всё равно твоё') : bill(f.a, 'Стол за хозяином')}<p class="quo">${S.vic ? 'Дон Крысон обыгран, а это главное за вечер.' : `${f.n} забирает кий до завтра.`}</p><p class="ctr">Набрано <b>${fmt(S.score)}</b> из <b>${fmt(f.t)}</b>. Пройдено столов: <b>${S.round}</b>, рекорд: <b>${best}</b>.</p>${mine()}<div class="row"><span>В копилке</span>${purse()}</div><button id="go">Ещё вечер</button><button class="alt" id="ps">Афиша вечера</button><button class="alt" id="mm">Главный экран</button>`,
   );
   later = null;
   $('mm').onclick = menu;
