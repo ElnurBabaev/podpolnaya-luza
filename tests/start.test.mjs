@@ -62,3 +62,10 @@ test('удар, на котором игра сломалась, второй р
   assert.equal(g.run('S.phase'), 'aim');
   assert.equal(g.storage.get('luza.safe'), '0');
 });
+
+test('кадры игры идут без сбоев от прицела до конца удара', async () => {
+  const g = await boot({ seed: 11 });
+  g.run("begin('wood');$('go').onclick();$('ov').hidden=true;S.heat=60;shoot(plays()[0].a,.8)");
+  g.run("broke=e=>{throw e};{let t=0;while(S.phase=='roll'&&t<60000)tick((t+=16));tick(t+16)}");
+  assert.equal(g.run('S.phase'), 'aim');
+});

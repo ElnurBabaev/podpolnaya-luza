@@ -189,16 +189,7 @@ const SENS = [
 let sens = Math.max(0, Math.min(4, Math.round(+(store.get('luza.sens') ?? 1)) || 0));
 function sounds(back) {
   show(
-    `<div class="row"><h2>Звуки и музыка</h2><button class="alt" id="x" aria-label="Закрыть звуки">×</button></div><label for="mus">Музыка: <b id="mn"></b></label><input type="range" id="mus" min="0" max="100" step="5" value="${Math.round(musV * 100)}"><label for="vol">Звуки: <b id="vn"></b></label><input type="range" id="vol" min="0" max="100" step="5" value="${mute ? 0 : Math.round(vol * 100)}"><p>Нажми на набор, чтобы послушать и выбрать.</p><div class="packs">${Object.entries(
-      PACKS,
-    )
-      .map(
-        ([k, p]) =>
-          `<button data-p="${k}" class="pack${k == pack ? ' on' : ''}" aria-pressed="${k == pack}"><strong>${p.n}</strong><span>${p.d}</span></button>`,
-      )
-      .join(
-        '',
-      )}</div><p class="sm">Музыка сыграна на инструментах банка FluidR3 GM, автор Фрэнк Вен.</p><button id="bk">Назад</button>`,
+    `<div class="row"><h2>Звуки и музыка</h2><button class="alt" id="x" aria-label="Закрыть звуки">×</button></div><label for="mus">Музыка: <b id="mn"></b></label><input type="range" id="mus" min="0" max="100" step="5" value="${Math.round(musV * 100)}"><label for="vol">Звуки: <b id="vn"></b></label><input type="range" id="vol" min="0" max="100" step="5" value="${mute ? 0 : Math.round(vol * 100)}"><p class="sm">Музыка сыграна на инструментах банка FluidR3 GM, автор Фрэнк Вен.</p><button id="bk">Назад</button>`,
   );
   const z = $('mus'),
     zu = () => {
@@ -227,26 +218,6 @@ function sounds(back) {
     up();
   };
   i.onchange = () => play('trick', { g: 0.55 });
-  for (const b of $('card').querySelectorAll('[data-p]'))
-    b.onclick = () => {
-      pack = b.dataset.p;
-      store.set('luza.pack', pack);
-      if (mute) {
-        mute = false;
-        vol = vol || 0.8;
-        store.set('luza.vol', vol);
-        store.set('luza.mute', '0');
-        i.value = Math.round(vol * 100);
-        up();
-      }
-      wake();
-      setVol();
-      for (const q of $('card').querySelectorAll('[data-p]')) {
-        q.classList.toggle('on', q == b);
-        q.setAttribute('aria-pressed', q == b);
-      }
-      demo();
-    };
   $('bk').onclick = $('x').onclick = back;
 }
 function restart() {

@@ -221,7 +221,7 @@ const launch = () => {
     return broke(e);
   }
   // тяжёлое качаем, когда главный экран уже на месте
-  load(pack);
+  loadSounds();
   restPics();
 };
 pics().then(() => {

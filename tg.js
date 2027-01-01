@@ -16,7 +16,6 @@ const CLOUD = [
   'luza.best',
   'luza.run',
   'luza.gfx',
-  'luza.pack',
   'luza.mus',
   'luza.sens',
   'luza.vol',

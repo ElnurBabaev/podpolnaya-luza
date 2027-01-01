@@ -441,8 +441,7 @@ let prT = 0,
   fl0 = 0;
 const PRESS = [3.4, 4.6, 6, 7.4, 9, 11];
 function pressStep(dt, l) {
-  const m = PACKS[pack].m;
-  if (m.press && S.phase == 'roll' && mult > 2 && !slo && $('ov').hidden) {
+  if (S.phase == 'roll' && mult > 2 && !slo && $('ov').hidden) {
     if (musOn()) {
       const q = [2, 3, 3, 4, 4, 6][l],
         b = beat(),
@@ -461,7 +460,7 @@ function pressStep(dt, l) {
           play('press', { g: (prN % 2 ? 0.26 : 0.34) + 0.03 * l, i: prN % 2, r: 1 + 0.025 * l, d: Math.max(0, d) });
         prN++;
       }
-      return void prStrike(l, m);
+      return void prStrike(l);
     }
     prT -= dt * PRESS[l];
     if (prT <= 0) {
@@ -469,10 +468,10 @@ function pressStep(dt, l) {
       play('press', { g: (prN % 2 ? 0.26 : 0.34) + 0.03 * l, i: prN++ % 2, r: 1 + 0.025 * l });
     }
   } else prT = prN = prQ = 0;
-  prStrike(l, m);
+  prStrike(l);
 }
-const prStrike = (l, m) => {
-  if (l && !fl0 && m.strike) play('strike', { g: 0.45 });
+const prStrike = l => {
+  if (l && !fl0) play('strike', { g: 0.45 });
   fl0 = l;
 };
 function fireStep(dt) {
