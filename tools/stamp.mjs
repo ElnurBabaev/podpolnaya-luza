@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root));
 export function version() {
-  const hash = createHash('sha256').update(read('tg.js')).update(read('report.js'));
+  const hash = createHash('sha256').update(read('tg.js')).update(read('report.js')).update(read('lang.js'));
   for (const dir of ['js', 'sounds', 'img'])
     for (const f of readdirSync(new URL(dir, root)).sort()) hash.update(f).update(read(`${dir}/${f}`));
   return hash.digest('hex').slice(0, 8);
@@ -19,7 +19,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const html = read('index.html').toString();
   writeFileSync(
     new URL('index.html', root),
-    html.replace(/window\.VER="\w+"/, `window.VER="${v}"`).replace(/(tg|report)\.js\?v=\w+/g, `$1.js?v=${v}`),
+    html.replace(/window\.VER="\w+"/, `window.VER="${v}"`).replace(/(tg|report|lang)\.js\?v=\w+/g, `$1.js?v=${v}`),
   );
   console.log('версия', v);
 }

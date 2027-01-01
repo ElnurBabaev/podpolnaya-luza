@@ -95,14 +95,14 @@ function trick(n) {
   if (!S.seen.includes(n)) S.seen.push(n);
   if (n == 'Заказ' && (S.rush | 0) < (has('client') ? 3 : has('rush'))) {
     S.rush = (S.rush | 0) + 1;
-    pop(W / 2, H * 0.3, 'Старт +3', PAP, 26);
+    pop(W / 2, H * 0.3, _t('Старт +3'), PAP, 26);
   }
   tricks.push(n);
   inc('t:' + n);
   fx.push({
     x: W / 2,
     y: H * 0.36 + 34 * ((tricks.length - 1) % 5),
-    t: n + ' ×' + k,
+    t: _t(n) + ' ×' + k,
     c: n == 'Заказ' ? OCH : PAP,
     s: n == 'Заказ' ? 34 : 28,
     l: 1.6,

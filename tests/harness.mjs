@@ -38,7 +38,7 @@ function element() {
 }
 
 // storage переживает «перезагрузку»: передай его в следующий boot
-export async function boot({ storage = new Map(), seed = 1 } = {}) {
+export async function boot({ storage = new Map(), seed = 1, lang = 'ru' } = {}) {
   const els = {};
   let s = seed;
   const rng = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -70,14 +70,16 @@ export async function boot({ storage = new Map(), seed = 1 } = {}) {
     fetch: () => new Promise(noop),
     innerWidth: 390,
     innerHeight: 844,
-    navigator: {},
+    navigator: { language: lang },
   };
   ctx.window = ctx;
   vm.createContext(ctx);
   const run = code => vm.runInContext(code, ctx);
   ctx.__rng = rng;
   run('Math.random=__rng');
-  for (const f of FILES) vm.runInContext(read(`js/${f}.js`), ctx, { filename: `js/${f}.js` });
+  vm.runInContext(read('lang.js'), ctx, { filename: 'lang.js' });
+  for (const f of run('LANG') == 'en' ? ['en', ...FILES] : FILES)
+    vm.runInContext(read(`js/${f}.js`), ctx, { filename: `js/${f}.js` });
   run('live=()=>{}');
   await new Promise(done => setTimeout(done, 5)); // start() ждёт картинки
   return { run, storage, els, rng };

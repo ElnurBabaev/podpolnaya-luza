@@ -113,7 +113,7 @@ function step(dt) {
     energy = 20;
     mult = Math.ceil(mult * 1.5);
     play('wind', { g: 0.5 });
-    pop(W / 2, H * 0.3, 'Второе дыхание ×1,5', PAP, 22);
+    pop(W / 2, H * 0.3, _t('Второе дыхание ×1,5'), PAP, 22);
   }
   if (has('engine') && rollT - lastPot < 4 && energy < 12) energy = 10;
   const dead = energy <= 0 || rollT > 18 + 8 * has('engine'),
@@ -361,7 +361,7 @@ function pocket(b, i) {
       bites.push(i);
       mult = Math.max(1, Math.round(mult / 2));
       if (base5) base5 = Math.max(1, Math.round(base5 / 2));
-      pop(Math.min(W - 40, Math.max(40, p[0])), p[1] + (i < 2 ? 40 : 0), 'Ням! ÷2', INK, 26);
+      pop(Math.min(W - 40, Math.max(40, p[0])), p[1] + (i < 2 ? 40 : 0), _t('Ням! ÷2'), INK, 26);
       play('bad', { g: 0.6, x: p[0] });
     } else {
       const n = 100 + 200 * has('deep'),
@@ -371,7 +371,7 @@ function pocket(b, i) {
         hot5 = true;
         keyN = shotPots + CH.hot + (S.kit == 'aim' ? 3 : 0);
         if (base5) base5 = 0;
-        pop(W / 2, H * 0.2, 'Точно!', OCH, 30);
+        pop(W / 2, H * 0.2, _t('Точно!'), OCH, 30);
       }
       const late = shotPots > keyN;
       if (late && !base5) base5 = mult;
@@ -379,7 +379,7 @@ function pocket(b, i) {
       mult = late ? mult + up : Math.ceil(mult * k);
       if (!late && has('echo') && shotPots % 2 == 0) {
         mult = Math.ceil(mult * k);
-        pop(W / 2, H * 0.62, 'Эхо!', OCH, 30);
+        pop(W / 2, H * 0.62, _t('Эхо!'), OCH, 30);
       }
       energy = Math.min(400, energy + 14 + 12 * has('batt'));
       eTop = Math.max(eTop, energy);
@@ -387,7 +387,7 @@ function pocket(b, i) {
       pop(
         Math.min(W - 40, Math.max(40, p[0])),
         Math.min(H - 20, Math.max(30, p[1])),
-        late ? '+' + n : `+${n} ×${fmt(k * 10) / 10}`.replace('.', ','),
+        late ? '+' + n : `+${n} ×${dec(fmt(k * 10) / 10)}`,
         OCH,
         22,
       );

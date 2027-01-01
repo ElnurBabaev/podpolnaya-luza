@@ -21,6 +21,7 @@ const CLOUD = [
   'luza.vol',
   'luza.mute',
   'luza.old',
+  'luza.lang',
   'luza.ts',
 ];
 const cloudKey = k => k.replace('.', '_'),
@@ -175,15 +176,15 @@ window.onSfx = (name, g) => {
   lastBuzz = t;
   tgTry(() => TG.HapticFeedback.impactOccurred(f));
 };
-window.buzzBtn = () =>
-  canBuzz ? `<button class="alt" id="bz">Вибрация: ${buzz ? 'включена' : 'выключена'}</button>` : '';
+const buzzT = () => (buzz ? _t('Вибрация: включена') : _t('Вибрация: выключена'));
+window.buzzBtn = () => (canBuzz ? `<button class="alt" id="bz">${buzzT()}</button>` : '');
 window.buzzWire = () => {
   const b = document.getElementById('bz');
   if (b)
     b.onclick = () => {
       buzz = !buzz;
       ls.set('luza.buzz', buzz ? '1' : '0');
-      b.textContent = 'Вибрация: ' + (buzz ? 'включена' : 'выключена');
+      b.textContent = buzzT();
       window.onSfx('boom', 1);
     };
 };
@@ -300,6 +301,7 @@ const FILES = [
   'menus',
   'main',
 ];
+if (LANG == 'en') FILES.unshift('en');
 const fileUrl = f => `js/${f}.js?v=${window.VER || ''}`;
 // пока ждём облако, файлы уже качаются
 for (const f of FILES) {
@@ -314,8 +316,7 @@ const loadFail = () => {
   window.loadFailed = true;
   const c = document.getElementById('card');
   document.getElementById('ov').className = '';
-  c.innerHTML =
-    '<h2 class="ctr">Не загрузилось</h2><p class="ctr">Проверь интернет и попробуй ещё раз. Не помогло — обнови браузер.</p><button id="rl">Обновить</button>';
+  c.innerHTML = `<h2 class="ctr">${_t('Не загрузилось')}</h2><p class="ctr">${_t('Проверь интернет и попробуй ещё раз. Не помогло — обнови браузер.')}</p><button id="rl">${_t('Обновить')}</button>`;
   document.getElementById('rl').onclick = () => location.reload();
 };
 // файл скачался, но браузер его не понял: без этого экран загрузки висел бы вечно
@@ -330,9 +331,16 @@ window.bootStep = () => {
 };
 setTimeout(() => {
   const b = document.getElementById('bt');
-  if (b) b.textContent = 'Интернет медленный. Ещё немного…';
+  if (b) b.textContent = _t('Интернет медленный. Ещё немного…');
 }, 8000);
 hydrate().then(() => {
+  // язык мог приехать из облака вместе с остальными настройками
+  if (LANG != guessLang()) {
+    LANG = guessLang();
+    pageLang();
+    if (LANG == 'en') FILES.unshift('en');
+    else FILES.shift();
+  }
   if (window.RATE) RATE.push();
   for (const f of FILES) {
     const s = document.createElement('script');

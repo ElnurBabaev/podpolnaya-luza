@@ -29,6 +29,23 @@ const shuf = a => {
 };
 const fmt = n => {
   n = Math.round(n);
+  if (LANG == 'en') {
+    if (n >= 1e36) return n.toExponential(1).replace('e+', '·10^');
+    for (const [v, s] of [
+      [1e33, 'Dc'],
+      [1e30, 'No'],
+      [1e27, 'Oc'],
+      [1e24, 'Sp'],
+      [1e21, 'Sx'],
+      [1e18, 'Qi'],
+      [1e15, 'Qa'],
+      [1e12, 'T'],
+      [1e9, 'B'],
+      [1e6, 'M'],
+    ])
+      if (n >= v) return (n / v).toLocaleString('en', { maximumFractionDigits: n / v < 100 ? 1 : 0 }) + s;
+    return n.toLocaleString('en');
+  }
   const f = (v, s) => v.toLocaleString('ru', { maximumFractionDigits: v < 100 ? 1 : 0 }) + ' ' + s;
   if (n >= 1e36) return n.toExponential(1).replace('.', ',').replace('e+', '·10^');
   for (const [v, s] of [
@@ -50,6 +67,8 @@ const fmt = n => {
           ? f(n / 1e6, 'млн')
           : n.toLocaleString('ru');
 };
+// дробь в тексте: 1,5 по-русски и 1.5 по-английски
+const dec = x => (LANG == 'en' ? String(x) : String(x).replace('.', ','));
 const store = {
   get(k) {
     try {

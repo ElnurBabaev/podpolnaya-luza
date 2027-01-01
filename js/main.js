@@ -187,7 +187,7 @@ function start() {
       else if (kept) {
         const sh = S.sh;
         delete S.sh;
-        note = sh ? 'Доигрываем прерванный удар' : '';
+        note = sh ? _t('Доигрываем прерванный удар') : '';
         S.phase = 'aim';
         go();
         if (sh) shoot(sh.a, sh.p);
