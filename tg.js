@@ -22,6 +22,7 @@ const CLOUD = [
   'luza.mute',
   'luza.old',
   'luza.lang',
+  'luza.log',
   'luza.ts',
 ];
 const cloudKey = k => k.replace('.', '_'),
@@ -235,55 +236,9 @@ addEventListener('visibilitychange', () => {
   if (document.hidden) flush();
 });
 addEventListener('pagehide', flush);
-// общий рейтинг: Google-таблица через Apps Script. Пока адреса нет, кнопки «Рейтинг» в игре тоже нет.
-// Результат присылает телефон игрока, поэтому сервер должен проверять подпись TG.initData и отсеивать невозможные числа
-const RATE_URL = window.RATE_TEST || '';
-if (RATE_URL)
-  window.RATE = (() => {
-    let sent = '';
-    const mine = () => {
-      let st = {};
-      try {
-        const p = JSON.parse(ls.get('luza.profile'));
-        if (p.era !== 3) return { r: 0, s: 0 };
-        st = p.st || {};
-      } catch (e) {
-        return { r: 0, s: 0 };
-      }
-      return { r: +ls.get('luza.best') || 0, s: Math.floor(st.s2 || 0) };
-    };
-    const ask = async h => {
-      if (!inTG || !TG.initData) throw Error('tg');
-      const m = mine(),
-        c = new AbortController(),
-        t = setTimeout(() => c.abort(), 20000);
-      try {
-        const a = await fetch(RATE_URL, {
-            method: 'POST',
-            body: JSON.stringify({ d: TG.initData, ...m, ...(h == null ? {} : { h }) }),
-            signal: c.signal,
-          }),
-          d = await a.json();
-        if (d.err) throw Error(d.err);
-        sent = m.r + ':' + m.s;
-        ls.set('luza.sent', sent);
-        return d;
-      } finally {
-        clearTimeout(t);
-      }
-    };
-    // в фоне отправляем, только если результат вырос
-    return {
-      load: ask,
-      push() {
-        const m = mine();
-        if (inTG && (m.r || m.s) && m.r + ':' + m.s != (sent || ls.get('luza.sent')))
-          ask().catch(e => console.warn('рейтинг', e.message));
-      },
-    };
-  })();
 // файлы игры, порядок важен: они делят общую область видимости, как раньше один game.js
 const FILES = [
+  'exact',
   'core',
   'art',
   'foes',
@@ -291,12 +246,15 @@ const FILES = [
   'profile',
   'orders',
   'cards',
+  'log',
   'layouts',
   'sound',
   'physics',
   'turn',
   'coach',
   'screens',
+  'net',
+  'name',
   'draw',
   'menus',
   'main',
@@ -341,7 +299,6 @@ hydrate().then(() => {
     if (LANG == 'en') FILES.unshift('en');
     else FILES.shift();
   }
-  if (window.RATE) RATE.push();
   for (const f of FILES) {
     const s = document.createElement('script');
     s.async = false;

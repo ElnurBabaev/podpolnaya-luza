@@ -165,15 +165,23 @@ function start() {
     S.deck = S.deck.filter(k => BALL[k]);
     S.offers = S.offers.filter(k => !k || item(k));
     if (Number.isInteger(S.gs)) gs = S.gs;
+    logLoad();
     const u = S.used,
       q = S.rush,
       kept = !!S.tb;
     if (kept) unpackTable(S.tb);
     else {
       // сохранение старой версии: положения шаров в нём нет
+      const g0 = gs;
       table();
       S.used = u;
       S.rush = q | 0;
+      // между столами шары нужны только для вида за окном: случайность и прошлый стол остаются как были
+      if (!['aim', 'intro'].includes(ph)) {
+        gs = g0;
+        for (const k of ['lay', 'fst', 'kb', 'tilt', 'eat', 'seen', 'safe', 'swept', 'hole']) if (k in d) S[k] = d[k];
+        store.set('luza.lay', (lastLay = S.lay));
+      }
     }
     hud();
     later = () => {

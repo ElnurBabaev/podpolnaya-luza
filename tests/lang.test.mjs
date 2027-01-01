@@ -79,6 +79,16 @@ test('английские экраны: ни одной русской букв
   at('кии', 'P.st.shots=1;kits(menu)');
   at('урок', "begin('wood',true);$('go').onclick();coach()");
   at('настройки', '$("sens").value=2;settings(go);settings(menu);sounds(menu)');
+  g.run(
+    "RATE={me:()=>({n:'Jim',k:'ABCDEFGHJKMNPQRS'}),ask:()=>false,hint:()=>'',later(){},push(){},ticket:()=>null,load:()=>new Promise(()=>{})}",
+  );
+  at('рейтинг', 'ranks(menu)');
+  at('моё имя', 'account(menu)');
+  at('что хранится', 'stored(menu,menu)');
+  at('имя', "S.phase='menu';sign(menu);S.phase='card';sign(menu)");
+  at('код', 'byCode(menu,menu)');
+  for (const c of ['len', 'chars', 'bad', 'taken', 'code', 'many', 'net'])
+    at('ошибка ' + c, `$('er').textContent=nameErr({code:'${c}'})`);
   at('отчёт', 'if(window.Report)trouble(menu)');
   for (const t of g.run('Object.keys(HELP)')) at('справка ' + t, `hTab='${t}';help(menu)`);
   for (const k of g.run('Object.keys(KITS)'))

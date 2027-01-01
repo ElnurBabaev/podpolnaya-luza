@@ -1,0 +1,25 @@
+# /etc/systemd/system/firepool.service
+[Unit]
+Description=FirePool
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=firepool
+WorkingDirectory=/opt/firepool
+ExecStart=/usr/bin/node --no-warnings server/index.mjs
+Environment=PORT=8080 DATA_DIR=/var/lib/firepool
+# здесь одна строка BOT_TOKEN=...; файл читает только root
+EnvironmentFile=-/etc/firepool.env
+StateDirectory=firepool
+StateDirectoryMode=0700
+Restart=always
+RestartSec=2
+MemoryMax=700M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

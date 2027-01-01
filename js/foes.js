@@ -34,7 +34,7 @@ const TGT = [
 const tgt = r => {
   const c = (r / 5) | 0,
     p = r % 5;
-  return c < 2 ? TGT[c][p] : TGT[1][p] * Math.pow(100, c - 1);
+  return c < 2 ? TGT[c][p] : TGT[1][p] * ipow(100, c - 1);
 };
 const newOrd = () => {
   const mix = a => shuf(a);

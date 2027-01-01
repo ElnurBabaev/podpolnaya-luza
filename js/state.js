@@ -170,7 +170,7 @@ function separate() {
         b = balls[j],
         dx = b.x - a.x,
         dy = b.y - a.y,
-        d = Math.hypot(dx, dy) || 0.01,
+        d = dist(dx, dy) || 0.01,
         o = a.r + b.r + 0.4 - d;
       if (o > 0) {
         const m = a.k == 'cue' ? 0 : b.k == 'cue' ? 1 : 0.5;
@@ -189,7 +189,7 @@ const cue = () => balls.find(b => b.k == 'cue');
 function putCue() {
   let x = W / 2,
     y = H - 150;
-  for (let i = 0; i < 60 && balls.some(b => Math.hypot(b.x - x, b.y - y) < b.r + R + 3); i++) {
+  for (let i = 0; i < 60 && balls.some(b => dist(b.x - x, b.y - y) < b.r + R + 3); i++) {
     x = grnd(60, W - 60);
     y = grnd(H - 210, H - 60);
   }

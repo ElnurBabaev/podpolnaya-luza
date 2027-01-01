@@ -8,9 +8,7 @@ function pop(x, y, t, c, s) {
     same = fx.filter(p => p.kind == kind),
     v = kind == 'add' ? +t.slice(1) : 0;
   if (!big) {
-    const q = same.find(
-      p => p.c == c && p.n < 15 && p.l > 0.3 && Math.hypot(p.x - x, p.y - y) < (kind == 'mul' ? 110 : 62),
-    );
+    const q = same.find(p => p.c == c && p.n < 15 && p.l > 0.3 && dist(p.x - x, p.y - y) < (kind == 'mul' ? 110 : 62));
     if (q) {
       q.n++;
       q.v += v;
@@ -21,7 +19,7 @@ function pop(x, y, t, c, s) {
     }
   }
   if (big) {
-    const q = same.find(p => p.c == c && Math.hypot(p.x - x, p.y - y) < 44);
+    const q = same.find(p => p.c == c && dist(p.x - x, p.y - y) < 44);
     if (q) (same.splice(same.indexOf(q), 1), fx.splice(fx.indexOf(q), 1));
   }
   if (same.length >= (big ? 6 : kind == 'mul' ? 3 : 6)) fx.splice(fx.indexOf(same[0]), 1);
@@ -39,7 +37,7 @@ function burst(x, y, c, n) {
   for (let i = 0; i < n && sparks.length < 220; i++) {
     const a = rnd(0, 7),
       v = rnd(40, 260);
-    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c: c || pick(BOOM[k]), g });
+    sparks.push({ x, y, vx: dcos(a) * v, vy: dsin(a) * v, l: 1, c: c || pick(BOOM[k]), g });
   }
 }
 function spend() {
@@ -64,7 +62,7 @@ function blast(b, n, rad, big) {
     if (q != b) {
       const dx = q.x - b.x,
         dy = q.y - b.y,
-        d = Math.hypot(dx, dy) || 1;
+        d = dist(dx, dy) || 1;
       if (d < rad) {
         const f = (big ? 780 : 430) * (1 - d / (rad * 1.28)) * (q.k == 'cue' ? (sits(q) ? 0.12 : 0.55) : 1);
         q.vx += (dx / d) * f;
@@ -97,6 +95,9 @@ function kick(b, o, v) {
   }
   if (b.k == 'doll' && b.lv > 1 && b.cd <= 0 && v > 150 && balls.length < 45) b.split = true;
 }
+// логарифмы 0,05 и 0,68: какая доля скорости остаётся за секунду
+const LN05 = -2.995732273553991,
+  LN68 = -0.3856624808119846;
 const COOL = { t: 1.2, drag: 4, m: 12, p: 1 },
   sits = b => b.k == 'cue' && (rollT > COOL.t || (shotPots >= COOL.p && rollT > 0.35));
 function step(dt) {
@@ -105,7 +106,7 @@ function step(dt) {
     const c = cue();
     if (c && sits(c)) {
       sat = true;
-      if (Math.hypot(c.vx, c.vy) > 60) burst(c.x, c.y, PAP, 8);
+      if (dist(c.vx, c.vy) > 60) burst(c.x, c.y, PAP, 8);
     }
   }
   if (energy <= 0 && winds < has('wind') && rollT < 16) {
@@ -117,18 +118,18 @@ function step(dt) {
   }
   if (has('engine') && rollT - lastPot < 4 && energy < 12) energy = 10;
   const dead = energy <= 0 || rollT > 18 + 8 * has('engine'),
-    fr = (dead ? 1500 : 230) * Math.pow(0.68, S.mods.oil),
-    drag = Math.pow(dead ? 0.05 : 0.68, dt * Math.pow(0.7, S.mods.oil)),
+    fr = (dead ? 1500 : 230) * ipow(0.68, S.mods.oil),
+    drag = dexp((dead ? LN05 : LN68) * dt * ipow(0.7, S.mods.oil)),
     f = foe();
   for (const b of balls) {
-    let v = Math.hypot(b.vx, b.vy);
+    let v = dist(b.vx, b.vy);
     if (f.b == 'tilt' && v > 25 && !dead && !sits(b)) {
-      b.vx += Math.cos(S.tilt) * 170 * (1 + 0.7 * f.lv) * dt;
-      b.vy += Math.sin(S.tilt) * 170 * (1 + 0.7 * f.lv) * dt;
-      v = Math.hypot(b.vx, b.vy);
+      b.vx += dcos(S.tilt) * 170 * (1 + 0.7 * f.lv) * dt;
+      b.vy += dsin(S.tilt) * 170 * (1 + 0.7 * f.lv) * dt;
+      v = dist(b.vx, b.vy);
     }
     if (v > 0) {
-      const n = Math.min(1500, Math.max(0, v - fr * dt) * drag) * (sits(b) ? Math.exp(-COOL.drag * dt) : 1);
+      const n = Math.min(1500, Math.max(0, v - fr * dt) * drag) * (sits(b) ? dexp(-COOL.drag * dt) : 1);
       b.vx *= n / v;
       b.vy *= n / v;
     }
@@ -141,7 +142,7 @@ function step(dt) {
       for (const p of POCK) {
         const dx = p[0] - b.x,
           dy = p[1] - b.y,
-          d = Math.hypot(dx, dy);
+          d = dist(dx, dy);
         if (d < p[2] + 26) {
           b.vx += (dx / d) * (500 + 300 * has('mag')) * dt;
           b.vy += (dy / d) * (500 + 300 * has('mag')) * dt;
@@ -159,7 +160,7 @@ function step(dt) {
       const p = POCK[S.hole],
         dx = p[0] - b.x,
         dy = p[1] - b.y,
-        d = Math.hypot(dx, dy);
+        d = dist(dx, dy);
       if (d < 165) {
         const f = 1500 * (1.05 - d / 165) * dt;
         b.vx += (dx / d) * f;
@@ -172,7 +173,7 @@ function step(dt) {
         if (q != b && !sits(q)) {
           const dx = b.x - q.x,
             dy = b.y - q.y,
-            d = Math.hypot(dx, dy);
+            d = dist(dx, dy);
           if (d < 190 && d > b.r + q.r + 2) {
             q.vx += (dx / d) * 1500 * dt;
             q.vy += (dy / d) * 1500 * dt;
@@ -187,16 +188,16 @@ function step(dt) {
       inn = -1;
     for (let i = 0; i < 6; i++) {
       const p = POCK[i],
-        d = Math.hypot(b.x - p[0], b.y - p[1]);
+        d = dist(b.x - p[0], b.y - p[1]);
       if (d < p[2] + 3) mouth = true;
       if (d < p[2] - 3) inn = i;
-      if (d < p[2] + 26 && d > p[2] && Math.hypot(b.vx, b.vy) > 12) near = true;
+      if (d < p[2] + 26 && d > p[2] && dist(b.vx, b.vy) > 12) near = true;
     }
     if (b.x < -6 || b.x > W + 6 || b.y < -6 || b.y > H + 6)
       if (inn < 0) {
         let m = 1e9;
         POCK.forEach((p, i) => {
-          const d = Math.hypot(b.x - p[0], b.y - p[1]);
+          const d = dist(b.x - p[0], b.y - p[1]);
           if (d < m) {
             m = d;
             inn = i;
@@ -271,7 +272,7 @@ function step(dt) {
         g = a.k == 'ghost' ? a : b.k == 'ghost' ? b : null;
       if (g) {
         const o = g == a ? b : a;
-        if (g.cd <= 0 && o.k != 'ghost' && Math.hypot(o.vx, o.vy) > 60) {
+        if (g.cd <= 0 && o.k != 'ghost' && dist(o.vx, o.vy) > 60) {
           g.cd = 0.35;
           g.vx = o.vx * 0.85 + grnd(-60, 60);
           g.vy = o.vy * 0.85 + grnd(-60, 60);
@@ -317,12 +318,12 @@ function step(dt) {
   for (const b of balls.filter(q => q.split)) {
     b.split = false;
     const r = b.lv == 3 ? 8.6 : 6.6,
-      v = Math.hypot(b.vx, b.vy),
-      t = Math.atan2(b.vy, b.vx);
+      v = dist(b.vx, b.vy),
+      t = datan2(b.vy, b.vx);
     balls.splice(balls.indexOf(b), 1);
     for (const s of [-1, 1])
       balls.push(
-        mk('doll', b.x + Math.cos(t + s * 1.57) * r, b.y + Math.sin(t + s * 1.57) * r, {
+        mk('doll', b.x + dcos(t + s * 1.57) * r, b.y + dsin(t + s * 1.57) * r, {
           r,
           lv: b.lv - 1,
           ord: b.ord,
@@ -330,8 +331,8 @@ function step(dt) {
           cd: 0.16,
           glow: 1,
           shots: b.shots,
-          vx: Math.cos(t + s * 0.5) * (v + 140),
-          vy: Math.sin(t + s * 0.5) * (v + 140),
+          vx: dcos(t + s * 0.5) * (v + 140),
+          vy: dsin(t + s * 0.5) * (v + 140),
         }),
       );
     burst(b.x, b.y, PAP, 10);
@@ -348,7 +349,7 @@ function pocket(b, i) {
     lastPot = rollT;
     if (has('engine'))
       for (const q of balls) {
-        const v = Math.hypot(q.vx, q.vy);
+        const v = dist(q.vx, q.vy);
         if (q != b && q.k != 'cue' && v > 12) {
           const n = Math.min(1100, v * 1.35 + 150);
           q.vx *= n / v;
@@ -398,11 +399,11 @@ function pocket(b, i) {
   }
   if (gun) {
     b.shots++;
-    const t = Math.atan2(H / 2 - p[1] + grnd(-120, 120), W / 2 - p[0]);
-    b.x = p[0] + Math.cos(t) * (p[2] + 12);
-    b.y = p[1] + Math.sin(t) * (p[2] + 12);
-    b.vx = Math.cos(t) * 1050;
-    b.vy = Math.sin(t) * 1050;
+    const t = datan2(H / 2 - p[1] + grnd(-120, 120), W / 2 - p[0]);
+    b.x = p[0] + dcos(t) * (p[2] + 12);
+    b.y = p[1] + dsin(t) * (p[2] + 12);
+    b.vx = dcos(t) * 1050;
+    b.vy = dsin(t) * 1050;
     b.glow = 1;
     spend();
     shake = Math.min(14, shake + 5);

@@ -159,10 +159,6 @@ Object.assign(EN, {
   'Собери суперкарту хоть раз, и её портрет останется здесь навсегда.':
     'Make a supercard once, and its portrait stays here forever.',
   'Рейтинг': 'Leaderboard',
-  'Твой результат уже записан: <b>{0}</b> {1} за вечер.': 'Your result is already saved: <b>{0}</b> {1} in one night.',
-  'Пройди хотя бы один стол, и твой результат попадёт в него первым.':
-    'Clear at least one table, and your result will be among the first on it.',
-  'Общий рейтинг скоро откроется.': 'The leaderboard opens soon.',
   'Смотрим в журнал…': 'Checking the ledger…',
   'лучший удар {0}': 'best shot {0}',
   'Пока пусто. Выиграй стол и стань первым.': 'Empty so far. Win a table and be the first.',
@@ -171,8 +167,6 @@ Object.assign(EN, {
   'Скрыть меня из рейтинга': 'Hide me from the leaderboard',
   'Чем больше столов за вечер, тем выше. При равенстве решает лучший удар.':
     'The more tables in one night, the higher you go. Ties are settled by the best shot.',
-  'Рейтинг работает только в Telegram. Открой игру через бота @fire_pool_bot.':
-    'The leaderboard works only in Telegram. Open the game through the @fire_pool_bot bot.',
   'Журнал не открылся. Проверь интернет и попробуй ещё раз.':
     'The ledger would not open. Check your connection and try again.',
   'Ещё раз': 'Try again',
@@ -704,4 +698,46 @@ Object.assign(EN, {
   'Хет-трик': 'Hat-trick',
   'Чистка': 'Sweep',
   'Король': 'King',
+  'Моё имя: {0}': 'My name: {0}',
+  'Записать имя': 'Add my name',
+  'Запиши имя в журнал': 'Sign the ledger',
+  'Первый стол твой! Выбери имя, и твои рекорды попадут в общий рейтинг.':
+    'The first table is yours! Choose a name, and your records go on the leaderboard.',
+  'Выбери имя, и твои рекорды попадут в общий рейтинг.': 'Choose a name, and your records go on the leaderboard.',
+  'Имя, до 16 знаков': 'Name, up to 16 characters',
+  'Записать': 'Sign',
+  'Потом': 'Later',
+  'У меня уже есть код': 'I already have a code',
+  'Имя увидят все. Почта, телефон и пароль не нужны.':
+    'Everyone will see the name. No email, phone or password needed.',
+  'Код переноса': 'Transfer code',
+  'Открой на старом устройстве «Рейтинг», потом «Моё имя» и перепиши код сюда.':
+    'On your old device, open “Leaderboard”, then “My name”, and copy the code here.',
+  'Код': 'Code',
+  'Войти': 'Sign in',
+  'Моё имя': 'My name',
+  'Сменить имя': 'Change name',
+  'Код переноса:': 'Transfer code:',
+  'С этим кодом имя и рекорды откроются на другом устройстве. Сохрани его и никому не показывай.':
+    'This code opens your name and records on another device. Save it and keep it to yourself.',
+  'Скопировать код': 'Copy the code',
+  'Перепиши код вручную': 'Write the code down by hand',
+  'Что хранит сервер': 'What the server keeps',
+  'Имя, которое выбирает игрок, и день, когда оно появилось.': 'The name the player chooses and the day it was added.',
+  'Рекорды и запись ударов тех вечеров, в которых они поставлены. По ней сервер проверяет счёт. Если счёт не сошёлся, ещё и тип телефона, чтобы найти ошибку.':
+    'Records and the shots from the nights they were set. The server uses them to check the score. If the score doesn’t match, also the phone type, to find the bug.',
+  'Для игры в Telegram — зашифрованный след номера. Сам номер, имя и телефон из Telegram не сохраняются.':
+    'For Telegram players, a scrambled trace of the account number. The number itself, name and phone from Telegram are not stored.',
+  'Почты, паролей и адресов в базе нет. Удалить всё можно в любой момент.':
+    'There are no emails, passwords or addresses. You can delete everything at any time.',
+  'Удалить имя и рекорды': 'Delete my name and records',
+  'Точно? Вернуть будет нельзя': 'Sure? This can’t be undone',
+  'В имени должно быть от 2 до 16 знаков.': 'A name needs 2 to 16 characters.',
+  'Подойдут буквы, цифры, пробел, точка, дефис и подчёркивание.':
+    'Use letters, digits, spaces, dots, hyphens and underscores.',
+  'Это имя не подходит. Выбери другое.': 'This name won’t do. Choose another.',
+  'Это имя уже занято. Выбери другое.': 'This name is taken. Choose another.',
+  'Код не подошёл. Проверь, все ли знаки на месте.': 'The code didn’t work. Check that no characters are missing.',
+  'Слишком много попыток. Подожди немного.': 'Too many tries. Wait a little.',
+  'Не получилось. Проверь интернет и попробуй ещё раз.': 'That didn’t work. Check your connection and try again.',
 });

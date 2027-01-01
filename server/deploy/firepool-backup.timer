@@ -1,0 +1,10 @@
+# /etc/systemd/system/firepool-backup.timer
+[Unit]
+Description=Копия базы FirePool каждую ночь
+
+[Timer]
+OnCalendar=*-*-* 04:10:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

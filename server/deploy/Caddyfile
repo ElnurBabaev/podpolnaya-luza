@@ -1,0 +1,5 @@
+# /etc/caddy/Caddyfile. Вместо example.com — свой домен. Сертификат https Caddy получит сам
+example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080
+}

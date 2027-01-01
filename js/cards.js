@@ -464,14 +464,14 @@ function deal(rare) {
   const out = [],
     want = full() ? [] : Object.keys(PAIR).filter(k => !S.fused[k] && has(k) < LV && (has(k) || has(PAIR[k][0])));
   if (rare) want.splice(0, 99, ...want.filter(k => CARDS[k][2]));
-  if (want.length && Math.random() < 0.8) out.push(pick(want));
+  if (want.length && grand() < 0.8) out.push(gpick(want));
   const pool = Object.keys(CARDS).filter(k => !FUSE[k] && !S.fused[k] && !out.includes(k) && has(k) < CARDS[k][3]);
   if (rare) {
     const g = pool.filter(k => CARDS[k][2]);
     if (g.length + out.length >= N) pool.splice(0, 99, ...g);
   }
   while (out.length < N && pool.length) {
-    let x = Math.random() * pool.reduce((s, k) => s + w[CARDS[k][2]] / [13, 12, 3][CARDS[k][2]], 0),
+    let x = grand() * pool.reduce((s, k) => s + w[CARDS[k][2]] / [13, 12, 3][CARDS[k][2]], 0),
       i = 0;
     for (; i < pool.length - 1; i++) {
       x -= w[CARDS[pool[i]][2]] / [13, 12, 3][CARDS[pool[i]][2]];
@@ -504,6 +504,18 @@ function cards() {
   show(
     `<div class="row"><h2>${_t`Выбери карту`}</h2>${_t`<b>${cardN() + 1}-я</b>`}</div>${S.msg ? `<p>${S.msg}</p>` : ''}<div class="perks deal">${S.pick.map(k => perk(k, 'button', `data-c="${k}"`)).join('')}</div><p class="sm">${_t`Карта действует до конца вечера.`}</p><button class="alt" id="nc">${_t`Взять 4 жетона вместо карты`}</button>`,
   );
+  for (const b of $('card').querySelectorAll('[data-c]'))
+    b.onclick = () => {
+      wake();
+      play('card', { g: 0.7 });
+      takeCard(b.dataset.c);
+    };
+  $('nc').onclick = () => takeCard('');
+}
+// взял карту из предложенных или, если k пустое, четыре жетона вместо неё
+function takeCard(k) {
+  if (S.phase != 'card' || !S.pick || (k && !S.pick.includes(k))) return;
+  rec(k ? 'c' + S.pick.indexOf(k) : 'n');
   const next = () => {
     S.phase = 'shop';
     S.pick = null;
@@ -511,17 +523,9 @@ function cards() {
     roll();
     hub();
   };
-  for (const b of $('card').querySelectorAll('[data-c]'))
-    b.onclick = () => {
-      wake();
-      const z = take1(b.dataset.c);
-      play('card', { g: 0.7 });
-      z ? fusion(z, next) : next();
-    };
-  $('nc').onclick = () => {
-    S.money += 4;
-    next();
-  };
+  if (!k) S.money += 4;
+  const z = k && take1(k);
+  z ? fusion(z, next) : next();
 }
 function fusion(k, next) {
   S.phase = 'shop';
@@ -553,7 +557,8 @@ function take1(k) {
 const upCost = k => 3 + 2 * has(k),
   upList = () => Object.keys(S.cards).filter(k => !FUSE[k] && has(k) < CARDS[k][3]);
 function upgrade(k) {
-  if (S.upg || !upList().includes(k) || S.money < upCost(k)) return false;
+  if (S.phase != 'shop' || S.upg || !upList().includes(k) || S.money < upCost(k)) return false;
+  rec('u' + Object.keys(CARDS).indexOf(k));
   S.money -= upCost(k);
   S.upg = 1;
   return take1(k) || true;

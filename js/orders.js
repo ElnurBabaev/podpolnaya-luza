@@ -16,7 +16,7 @@ const startE = () => (S.kit == 'aim' ? 16 : 24) + 10 * S.mods.energy;
 const clear = (x0, y0, x1, y1, pad, skip) => {
   const dx = x1 - x0,
     dy = y1 - y0,
-    L = Math.hypot(dx, dy) || 1;
+    L = dist(dx, dy) || 1;
   return !balls.some(b => {
     if (skip.includes(b) || b.k == 'ghost') return false;
     const t = ((b.x - x0) * dx + (b.y - y0) * dy) / L;
@@ -38,7 +38,7 @@ function plays() {
         py = Math.max(4, Math.min(H - 4, p[1])),
         dx = px - b.x,
         dy = py - b.y,
-        d = Math.hypot(dx, dy) || 1,
+        d = dist(dx, dy) || 1,
         ux = dx / d,
         uy = dy / d;
       if (i > 3 && Math.abs(ux) < 0.5) continue;
@@ -47,11 +47,11 @@ function plays() {
       if (gx < R || gx > W - R || gy < R || gy > H - R) continue;
       const ex = gx - c.x,
         ey = gy - c.y,
-        e = Math.hypot(ex, ey) || 1,
+        e = dist(ex, ey) || 1,
         cos = (ex * ux + ey * uy) / e;
       if (cos < 0.5) continue;
       if (!clear(b.x, b.y, px, py, b.r, [b, c]) || !clear(c.x, c.y, gx, gy, R, [b, c])) continue;
-      out.push({ b, p: i, a: Math.atan2(ey, ex), e: (d + e * 0.6) / cos });
+      out.push({ b, p: i, a: datan2(ey, ex), e: (d + e * 0.6) / cos });
     }
   }
   return out.sort((a, b) => a.e - b.e);

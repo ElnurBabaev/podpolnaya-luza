@@ -5,12 +5,12 @@ const spiral = (x, y, n, g = 24) => {
   for (let q = 1; o.length < n; q++)
     for (let i = 0; i < 6 * q && o.length < n; i++) {
       const t = (i / (6 * q)) * 6.283;
-      o.push([x + Math.cos(t) * g * q, y + Math.sin(t) * g * q]);
+      o.push([x + dcos(t) * g * q, y + dsin(t) * g * q]);
     }
   return o.slice(0, n);
 };
 const arc = (x, y, r, n, t0 = 0) =>
-  Array.from({ length: n }, (_, i) => [x + Math.cos(t0 + (i / n) * 6.283) * r, y + Math.sin(t0 + (i / n) * 6.283) * r]);
+  Array.from({ length: n }, (_, i) => [x + dcos(t0 + (i / n) * 6.283) * r, y + dsin(t0 + (i / n) * 6.283) * r]);
 const FIRST = [200, 230]; // биток в первой партии: близко к цели, чтобы первый удар почти всегда удавался
 const LAYS = {
   pock: [
@@ -43,7 +43,7 @@ const LAYS = {
       for (let i = 0; i < n; i++) {
         const row = (i / 11) | 0,
           t = (i % 11) / (Math.min(n, 11) - 1 || 1);
-        o.push([W / 2 + f * (t - 0.5) * 290, 150 + row * 46 + Math.sin(t * 6.283) * h]);
+        o.push([W / 2 + f * (t - 0.5) * 290, 150 + row * 46 + dsin(t * 6.283) * h]);
       }
       return o;
     },
@@ -96,7 +96,7 @@ const LAYS = {
         f = grnd(-0.12, 0.12),
         o = Array.from({ length: k }, (_, i) => {
           const t = 2.36 + f + (i / (k - 1 || 1)) * 4.71;
-          return [W / 2 + Math.cos(t) * 112, 195 + Math.sin(t) * 112];
+          return [W / 2 + dcos(t) * 112, 195 + dsin(t) * 112];
         });
       if (n > k) o.push(...spiral(W / 2, 195, n - k));
       return o;
@@ -110,7 +110,7 @@ const LAYS = {
         o = [];
       for (let i = 0; i < m; i++)
         for (let j = 0; j < m; j++) o.push([W / 2 + (i - j) * g * 0.76, 195 + (i + j - m + 1) * g * 0.76]);
-      o.sort((a, b) => Math.hypot(a[0] - W / 2, a[1] - 195) - Math.hypot(b[0] - W / 2, b[1] - 195));
+      o.sort((a, b) => dist(a[0] - W / 2, a[1] - 195) - dist(b[0] - W / 2, b[1] - 195));
       if (n == 7) return o.filter((_, i) => i != 1 && i != 4);
       return o.slice(m * m - n);
     },
@@ -122,11 +122,11 @@ const LAYS = {
         t = gpick([0, 0.785]);
       for (let q = 1; o.length < n && q < 4; q++)
         for (let i = 0; i < 4 && o.length < n; i++)
-          o.push([W / 2 + Math.cos(t + i * 1.571) * 44 * q, 195 + Math.sin(t + i * 1.571) * 44 * q]);
+          o.push([W / 2 + dcos(t + i * 1.571) * 44 * q, 195 + dsin(t + i * 1.571) * 44 * q]);
       for (let i = 0; o.length < n; i++)
         o.push([
-          W / 2 + Math.cos(t + 0.785 + i * 1.571) * (62 + (i >> 2) * 36),
-          195 + Math.sin(t + 0.785 + i * 1.571) * (62 + (i >> 2) * 36),
+          W / 2 + dcos(t + 0.785 + i * 1.571) * (62 + (i >> 2) * 36),
+          195 + dsin(t + 0.785 + i * 1.571) * (62 + (i >> 2) * 36),
         ]);
       return o;
     },
@@ -138,7 +138,7 @@ const LAYS = {
       let t = grnd(0, 6.28),
         q = n < 10 ? 34 : 24;
       for (let i = 0; i < n; i++) {
-        o.push([W / 2 + Math.cos(t) * q, 190 + Math.sin(t) * q]);
+        o.push([W / 2 + dcos(t) * q, 190 + dsin(t) * q]);
         t += (n < 10 ? 46 : 33) / q;
         q += ((n < 10 ? 46 : 33) / q) * (n < 10 ? 13 : 7);
       }
@@ -153,7 +153,7 @@ const LAYS = {
         const x = grnd(36, W - 36),
           y = grnd(36, H - 190),
           m = i < 2000 ? 52 : 30;
-        if (o.every(q => Math.hypot(q[0] - x, q[1] - y) > m)) o.push([x, y]);
+        if (o.every(q => dist(q[0] - x, q[1] - y) > m)) o.push([x, y]);
       }
       return o;
     },

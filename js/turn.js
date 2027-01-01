@@ -28,10 +28,15 @@ function shoot(a, p) {
   if (S.phase != 'aim') return;
   const c = cue();
   if (!c) return;
+  const ai = aimInt(a),
+    pi = powInt(p);
+  a = ai / A6;
+  p = pi / 1000;
   // в памяти телефона лежит стол до удара и сам удар: закрыл игру на полпути — он повторится, а не пропадёт
   S.sh = { a, p };
   keepRun();
   delete S.sh;
+  rec('s' + ai.toString(36) + ',' + pi.toString(36));
   S.phase = 'roll';
   S.shots--;
   inc('shots');
@@ -71,8 +76,8 @@ function shoot(a, p) {
     b.wl = 0;
     b.by = null;
   }
-  c.vx = Math.cos(a) * 1350 * p;
-  c.vy = Math.sin(a) * 1350 * p;
+  c.vx = dcos(a) * 1350 * p;
+  c.vy = dsin(a) * 1350 * p;
   c.glow = 1;
   play('cue', { g: 0.35 + 0.5 * p, x: c.x });
   hud();
@@ -202,9 +207,15 @@ function take() {
   } else if (S.shots <= 0) lose();
   else hud();
 }
+// сама кнопка: банк забирает игрок, а не последний удар
+function takeIt() {
+  if (S.phase != 'aim' || !S.pot || held()) return;
+  rec('t');
+  take();
+}
 $('take').onclick = () => {
   wake();
-  take();
+  takeIt();
 };
 function lose() {
   S.phase = 'over';
@@ -216,6 +227,7 @@ function keepRun() {
   if (S.phase == 'roll') return;
   const on = ['aim', 'card', 'shop', 'won', 'intro', 'path'].includes(S.phase);
   S.gs = gs;
+  logKeep();
   if (S.phase == 'aim' || S.phase == 'intro') S.tb = packTable();
   else delete S.tb;
   const v = on ? JSON.stringify(S) : S.phase == 'over' ? '-' : '';

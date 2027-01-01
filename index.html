@@ -193,6 +193,7 @@ html,body{overscroll-behavior:none;touch-action:manipulation}
 .hand{position:absolute;right:46%;bottom:260px;width:0;height:0}.hand u{position:absolute;width:46px;height:46px;margin:-23px;border-radius:50%;background:#f1e3c2cc;border:4px solid var(--k);animation:hand 2.2s ease-in-out infinite}
 @keyframes hand{0%{transform:none;opacity:0}14%{transform:none;opacity:1}62%,74%{transform:translate(88px,102px);opacity:1}86%,100%{transform:translate(88px,102px) scale(1.5);opacity:0}}
 @media (prefers-reduced-motion:reduce){.hand u{transform:translate(88px,102px)}}
+.inp{width:100%;min-height:50px;font:600 20px var(--hd);border:3px solid var(--k);background:#fbf2dc;color:var(--k);padding:0 12px;border-radius:0;user-select:text;-webkit-user-select:text}.err{color:var(--r);font-weight:700;margin:0}.err:empty{display:none}.code{user-select:text;-webkit-user-select:text;white-space:nowrap}
 #rep{width:100%;font:12px/1.35 monospace;border:3px solid var(--k);background:#fbf2dc;color:var(--k);padding:8px;resize:none;user-select:text;-webkit-user-select:text}
 /* ---------- игра в другой вкладке ---------- */
 #lock{position:fixed;inset:0;z-index:21;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;background:var(--r);color:var(--p);text-align:center;font-size:17px}#lock[hidden]{display:none}#lock b{font-size:27px;line-height:1.15;font-weight:700}#lock button{min-width:220px}
@@ -211,9 +212,10 @@ html,body{overscroll-behavior:none;touch-action:manipulation}
 <div id="toast" role="status" hidden></div>
 <div id="tip" role="tooltip" hidden></div>
 <div id="ov" class="boot"><div id="card" role="dialog" aria-modal="true"><strong><em>Fire</em><br>Pool</strong><div class="bar"><i id="bb"></i></div><span id="bt" role="status">Расставляем шары…</span></div></div>
-<script>window.VER="1a8da79f"</script>
-<script src="report.js?v=1a8da79f"></script>
+<script>window.API=""</script>
+<script>window.VER="b18b8dea"</script>
+<script src="report.js?v=b18b8dea"></script>
 <script src="telegram-web-app.js"></script>
-<script src="lang.js?v=1a8da79f"></script>
-<script src="tg.js?v=1a8da79f"></script>
+<script src="lang.js?v=b18b8dea"></script>
+<script src="tg.js?v=b18b8dea"></script>
 </body></html>

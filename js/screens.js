@@ -139,11 +139,16 @@ function intro(kept) {
   );
   $('go').onclick = () => {
     wake();
-    S.phase = 'aim';
-    mult = startM();
-    go();
-    hud();
+    sit();
   };
+}
+// сел за стол
+function sit() {
+  if (S.phase != 'intro') return;
+  S.phase = 'aim';
+  mult = startM();
+  go();
+  hud();
 }
 function won() {
   const hard = S.hard,
@@ -181,7 +186,14 @@ function won() {
   deal(hard || boss);
   if (hard) S.msg += _t('. За злую комнату карты только редкие и легендарные');
   topOf(evening());
-  if (window.RATE) RATE.push();
+  if (window.RATE) {
+    RATE.push();
+    // первый выигранный стол: самое время спросить имя для рейтинга
+    if (!kw && RATE.ask()) {
+      keepRun();
+      return sign(cards);
+    }
+  }
   if (!kw) return cards();
   play('trick', { g: 0.6, i: 4 });
   play('total', { g: 0.7, i: 3, d: 0.3 });
@@ -189,10 +201,14 @@ function won() {
 }
 /* ---------- выбор кия, развилка, случайные встречи ---------- */
 function begin(k, again) {
+  // с билетом сервера вечер идёт в рейтинг
+  const tk = window.RATE ? RATE.ticket() : null;
+  if (tk) gs = tk.s | 0;
   S = fresh(k);
   later = null;
   // самый первый вечер начинается с урока за столом
   if (!P.st.shots || again) S.tut = 1;
+  logStart(tk);
   P.kit = k;
   save();
   if (k == 'trade') {
@@ -231,13 +247,17 @@ const hub = () => {
   S.phase = 'shop';
   shop();
 };
-const onward = () => (S.round && S.round % 5 != 4 ? path() : intro());
+const onward = () => {
+  if (S.phase != 'shop') return;
+  rec('x');
+  S.round && S.round % 5 != 4 ? path() : intro();
+};
 // две двери внутри круга: обычная комната у Розы или злая с правилом одного из боссов
 function path() {
   S.hard = 0;
   if (S.path !== S.round) {
     S.path = S.round;
-    S.hb = pick([1, 2, 3, 4, 5]);
+    S.hb = gpick([1, 2, 3, 4, 5]);
   }
   S.phase = 'path';
   keepRun();
@@ -257,9 +277,14 @@ function path() {
     b.onclick = () => {
       wake();
       play('card', { g: 0.7 });
-      S.hard = +b.dataset.d;
-      intro();
+      enter(+b.dataset.d);
     };
+}
+function enter(h) {
+  if (S.phase != 'path') return;
+  rec('d' + h);
+  S.hard = h;
+  intro();
 }
 const evening = () => ({
   r: S.round,
@@ -537,7 +562,8 @@ function roll() {
 const item = k => BALL[k] || MOD[k];
 function buy(i) {
   const k = S.offers[i];
-  if (!k || S.money < item(k)[2]) return false;
+  if (S.phase != 'shop' || !k || S.money < item(k)[2]) return false;
+  rec('b' + i);
   S.money -= item(k)[2];
   if (BALL[k]) S.deck.push(k);
   else S.mods[k]++;
@@ -574,12 +600,15 @@ function shop(msg = '') {
       goals();
       z === true ? shop(_t`${CARDS[k][0]}: теперь ${has(k)}-й уровень. ${LVT[k] ? LVT[k](has(k)) : ''}`) : fusion(z);
     };
-  $('re').onclick = () => {
-    S.money--;
-    roll();
-    shop();
-  };
+  $('re').onclick = reroll;
   $('nx').onclick = onward;
+}
+function reroll() {
+  if (S.phase != 'shop' || S.money < 1) return;
+  rec('r');
+  S.money--;
+  roll();
+  shop();
 }
 function over() {
   if (window.RATE) RATE.push();

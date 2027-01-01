@@ -15,7 +15,7 @@ const grand = () => {
   gs = (gs + 0x6d2b79f5) | 0;
   let t = Math.imul(gs ^ (gs >>> 15), 1 | gs);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 const grnd = (a, b) => a + grand() * (b - a),
   gpick = a => a[(grand() * a.length) | 0];
