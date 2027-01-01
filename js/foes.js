@@ -4,24 +4,23 @@
 const src = n => `img/${n}.webp${window.VER ? '?v=' + window.VER : ''}`,
   HOST = ['owl', 'shuler', 'dog', 'fox', 'raven', 'shark'],
   IMG = {};
+const pic1 = n =>
+  new Promise(ok => {
+    const i = new Image();
+    i.onload = () => {
+      IMG[n] = i;
+      ok();
+    };
+    i.onerror = ok;
+    i.src = src(n);
+  });
+// до главного экрана нужны только Роза и крапинки сукна, остальных хозяев догружаем потом
 const pics = () =>
   Promise.race([
-    Promise.all(
-      ['speck', ...HOST.map(k => 'l-' + k)].map(
-        n =>
-          new Promise(ok => {
-            const i = new Image();
-            i.onload = () => {
-              IMG[n] = i;
-              ok();
-            };
-            i.onerror = ok;
-            i.src = src(n);
-          }),
-      ),
-    ),
+    Promise.all([pic1('l-owl').then(() => window.bootStep && bootStep()), pic1('speck')]),
     new Promise(ok => setTimeout(ok, 6000)),
   ]);
+const restPics = () => HOST.slice(1).reduce((p, k) => p.then(() => pic1('l-' + k)), Promise.resolve());
 const face = k => (HOST.includes(k) ? `<img src="${src('h-' + k)}" alt="">` : RAT);
 const port = k => (HOST.includes(k) ? `<img class="port" src="${src('l-' + k)}" alt="">` : RAT);
 // хозяин на афише: лучи, портрет, имя

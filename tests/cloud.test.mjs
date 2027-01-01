@@ -19,6 +19,8 @@ function run({ local, cloud, late = false, err = null }) {
     performance: { now: () => 0 },
     Date,
     location: {},
+    innerWidth: 390,
+    innerHeight: 844,
     localStorage: { getItem: k => ls.get(k) ?? null, setItem: (k, v) => ls.set(k, String(v)) },
     document: {
       createElement: el,

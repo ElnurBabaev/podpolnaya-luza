@@ -111,7 +111,9 @@ function help(back) {
         k =>
           `<button class="${k == hTab ? '' : 'alt'}" data-h="${k}" aria-pressed="${k == hTab}">${HELP[k][0]}</button>`,
       )
-      .join('')}</div>${HELP[hTab][1]()}<button id="bk">Назад</button>`,
+      .join(
+        '',
+      )}</div>${hTab == 'goal' && S.phase == 'menu' && !later ? '<button class="alt" id="les">Сыграть урок за столом</button>' : ''}${HELP[hTab][1]()}<button id="bk">Назад</button>`,
   );
   for (const b of $('card').querySelectorAll('[data-h]'))
     b.onclick = () => {
@@ -119,7 +121,61 @@ function help(back) {
       help(back);
     };
   $('bk').onclick = $('x').onclick = back;
+  if ($('les'))
+    $('les').onclick = () => {
+      wake();
+      begin('wood', true);
+    };
   $('card').querySelector(`[data-h=${hTab}]`).focus({ preventScroll: true });
+}
+
+/* ---------- сбои ---------- */
+if (window.Report)
+  Report.place(
+    () => `Этап ${S.phase}, стол ${S.round + 1}, кий ${S.kit}, карты ${Object.keys(S.cards).join(' ') || 'нет'}`,
+  );
+async function copy(t) {
+  try {
+    await navigator.clipboard.writeText(t);
+    return true;
+  } catch (e) {}
+  const a = $('rep');
+  if (!a) return false;
+  a.select();
+  try {
+    return document.execCommand('copy');
+  } catch (e) {
+    return false;
+  }
+}
+const repBox = () => `<textarea id="rep" readonly rows="6" aria-label="Отчёт">${esc(Report.text())}</textarea>`,
+  repWire = () => {
+    $('cp').onclick = async () => {
+      $('cp').textContent = (await copy($('rep').value)) ? 'Скопировано' : 'Выдели текст и скопируй';
+    };
+  };
+function trouble(back) {
+  show(
+    `<div class="row"><h2>Что-то не так?</h2><button class="alt" id="x" aria-label="Закрыть">×</button></div><p>Скопируй отчёт и пришли тому, кто дал тебе игру. Напиши рядом, что случилось.</p>${repBox()}<p class="sm">В отчёте модель браузера, размер экрана и место в игре. Имени и переписки в нём нет.</p><button id="cp">Скопировать отчёт</button><button class="alt" id="bk">Назад</button>`,
+  );
+  repWire();
+  $('bk').onclick = $('x').onclick = back;
+}
+// quiet — только записать, игра попробует продолжить сама
+function broke(e, quiet) {
+  console.error(e);
+  if (window.Report) Report.add(e, 'сбой');
+  if (quiet) return;
+  store.set('luza.safe', '1');
+  show(
+    `<h2 class="ctr">Кий сломался</h2><p class="ctr">Игра споткнулась об ошибку. Монеты и вещи целы, стол вернётся таким, каким был до удара.</p><button id="rl">Вернуться в игру</button><button class="alt" id="nr">Начать новый вечер</button>${window.Report ? `${repBox()}<button class="alt" id="cp">Скопировать отчёт</button>` : ''}`,
+  );
+  $('rl').onclick = () => location.reload();
+  $('nr').onclick = () => {
+    store.set('luza.run', '-');
+    location.reload();
+  };
+  if (window.Report) repWire();
 }
 
 /* ---------- настройки ---------- */
@@ -201,7 +257,7 @@ function restart() {
 }
 function settings(back) {
   show(
-    `<div class="row"><h2>${back == go ? 'Перерыв' : 'Настройки'}</h2><button class="alt" id="x" aria-label="Закрыть">×</button></div>${back == go ? mine() + '<button class="alt" id="hp">Как играть</button>' : ''}<label for="sens">Чувствительность прицела: <b id="sn"></b></label><input type="range" id="sens" min="0" max="4" step="1" value="${sens}"><p class="sm" id="sd" style="min-height:42px"></p>${back == go ? '' : '<p>Тянуть можно с любого места экрана. Тянешь назад — меняется сила. Ведёшь вбок — поворачивается кий. Быстрое движение вбок поворачивает его сразу далеко.</p>'}<button class="alt" id="snd"></button>${window.buzzBtn ? window.buzzBtn() : ''}${back == go ? '<button class="red" id="ng">Новая игра</button><button class="alt" id="mm">Главный экран</button>' : ''}<button id="bk">${back == go ? 'Вернуться к столу' : 'Назад'}</button>`,
+    `<div class="row"><h2>${back == go ? 'Перерыв' : 'Настройки'}</h2><button class="alt" id="x" aria-label="Закрыть">×</button></div>${back == go ? mine() + '<button class="alt" id="hp">Как играть</button>' : ''}<label for="sens">Чувствительность прицела: <b id="sn"></b></label><input type="range" id="sens" min="0" max="4" step="1" value="${sens}"><p class="sm" id="sd" style="min-height:42px"></p>${back == go ? '' : '<p>Тянуть можно с любого места экрана. Тянешь назад — меняется сила. Ведёшь вбок — поворачивается кий. Быстрое движение вбок поворачивает его сразу далеко.</p>'}<button class="alt" id="snd"></button>${window.buzzBtn ? window.buzzBtn() : ''}${back == go ? '<button class="red" id="ng">Новая игра</button><button class="alt" id="mm">Главный экран</button>' : ''}${window.Report ? '<button class="alt" id="tr">Сообщить о проблеме</button>' : ''}<button id="bk">${back == go ? 'Вернуться к столу' : 'Назад'}</button>`,
   );
   const i = $('sens'),
     up = () => {
@@ -223,6 +279,7 @@ function settings(back) {
   $('snd').onclick = () => sounds(() => settings(back));
   // на первом столе терять нечего — начинаем сразу, дальше просим второе нажатие
   if ($('mm')) $('mm').onclick = leave;
+  if ($('tr')) $('tr').onclick = () => trouble(() => settings(back));
   if (window.buzzWire) window.buzzWire();
   const ng = $('ng');
   if (ng)

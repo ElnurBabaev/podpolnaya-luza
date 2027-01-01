@@ -63,7 +63,7 @@ function newOrder() {
   for (const b of balls) b.ord = 0;
   const all = brk ? [] : plays();
   if (all.length) {
-    const o = gpick(all.slice(0, 5));
+    const o = (S.lay == 'first' && !S.used && all.find(x => x.b == balls[1] && !x.p)) || gpick(all.slice(0, 5));
     o.b.ord = 1;
     order = { b: o.b, p: o.p, id: 1 };
     if (has('client')) {

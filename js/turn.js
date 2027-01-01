@@ -81,6 +81,7 @@ let note = '';
 function endShot() {
   let got = chips * mult,
     plus = '';
+  const risk = S.heat > 0;
   if (has('last') && S.shots <= 0) {
     got *= 5;
     plus += ' Последний шанс: ×5.';
@@ -131,7 +132,9 @@ function endShot() {
           ? ''
           : cut
             ? `Промах! Сгорело ${fmt(cut)}: ${q[1].replace('половину', 'половина')} банка.`
-            : 'Ни одного шара в лузе — множитель риска сброшен.');
+            : risk
+              ? 'Ни одного шара в лузе — множитель риска сброшен.'
+              : 'Ни одного шара в лузе.');
     if (cut) {
       pop(W / 2, H * 0.62, '−' + fmt(cut), INK, 30);
       play('bad', { g: 0.45 });
@@ -167,6 +170,7 @@ function endShot() {
   for (let k = 0; k < 20; k++) separate();
   S.tilt = (gpick([0, 1, 2, 3]) * Math.PI) / 2;
   S.phase = 'aim';
+  coachStep();
   if (kingNow()) {
     newRule();
     S.eat = gpick([0, 1]);
@@ -188,6 +192,7 @@ function take() {
   S.score += S.pot;
   S.pot = 0;
   S.heat = 0;
+  coachStep(true);
   note = 'Забрал. Множитель снова с ×1.';
   play('chips', { g: 0.75 });
   if (S.score >= foe().t) {
@@ -265,6 +270,7 @@ function hud() {
           : order
             ? 'Забей подсвеченный шар в подсвеченную лузу.'
             : 'Прямого удара нет. Попробуй от борта!';
+  coach();
   GR.say($('rule').textContent, note);
   shown = '';
   live();

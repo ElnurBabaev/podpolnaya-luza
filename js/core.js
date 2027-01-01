@@ -59,6 +59,7 @@ const store = {
     }
   },
   set(k, v) {
+    if (window.notMine && notMine()) return; // игру открыли в другой вкладке, пишет теперь она
     try {
       localStorage.setItem(k, v);
     } catch (e) {}

@@ -1,7 +1,7 @@
 'use strict';
 function show(h) {
   tipOff();
-  $('ov').classList.remove('home');
+  $('ov').classList.remove('home', 'boot');
   $('ov').classList.toggle('wallp', S.phase == 'menu');
   $('card').innerHTML = h;
   $('ov').hidden = false;
@@ -99,7 +99,7 @@ const LESSONS = [
   [['chip', 'Слияние', 'у парных карт три уровня. Доведи обе до третьего, и они станут суперкартой']],
 ];
 const lesson = () =>
-  S.round < LESSONS.length && (P.st.foes || 0) <= S.round
+  !S.tut && S.round < LESSONS.length && (P.st.foes || 0) <= S.round
     ? `<ul class="how">${LESSONS[S.round].map(([k, t, d]) => `<li>${can(k)}<span><b>${t}:</b> ${d}</span></li>`).join('')}</ul>`
     : '';
 // kept — стол уже восстановлен из сохранения, расставлять заново не надо
@@ -146,6 +146,7 @@ function won() {
   stat('foes', S.round + 1);
   if (S.used <= 2) stat('one', 1);
   S.round++;
+  S.tut = 0;
   S.hard = 0;
   S.path = -1;
   goals();
@@ -167,9 +168,11 @@ function won() {
   crown();
 }
 /* ---------- выбор кия, развилка, случайные встречи ---------- */
-function begin(k) {
+function begin(k, again) {
   S = fresh(k);
   later = null;
+  // самый первый вечер начинается с урока за столом
+  if (!P.st.shots || again) S.tut = 1;
   P.kit = k;
   save();
   if (k == 'trade') {

@@ -11,6 +11,7 @@ const spiral = (x, y, n, g = 24) => {
 };
 const arc = (x, y, r, n, t0 = 0) =>
   Array.from({ length: n }, (_, i) => [x + Math.cos(t0 + (i / n) * 6.283) * r, y + Math.sin(t0 + (i / n) * 6.283) * r]);
+const FIRST = [200, 230]; // биток в первой партии: близко к цели, чтобы первый удар почти всегда удавался
 const LAYS = {
   pock: [
     'Шары у луз',
@@ -167,26 +168,40 @@ const LAYS = {
       return o;
     },
   ],
+  // первая в жизни партия: первый шар висит у левой верхней лузы прямо напротив битка
+  first: [
+    'Первая партия',
+    () => [
+      [29.5, 33.4],
+      [262, 96],
+      [300, 150],
+      [236, 168],
+      [310, 214],
+      [196, 110],
+      [318, 92],
+    ],
+  ],
 };
 function rack() {
   order = order2 = null;
   const c = cue();
   const names = Object.keys(LAYS).filter(
-    k => k != S.lay && !(S.fst && k == 'pyr') && (k != 'bomb' || S.deck.includes('bomb')),
+    k => k != 'first' && k != S.lay && !(S.fst && k == 'pyr') && (k != 'bomb' || S.deck.includes('bomb')),
   );
   for (let t = 0; t < 12; t++) {
-    S.lay = gpick(names);
-    const d = shuf([...S.deck]);
+    S.lay = S.tut == 1 && !S.used ? 'first' : gpick(names);
+    const d = S.lay == 'first' ? [...S.deck] : shuf([...S.deck]);
     if (S.lay == 'bomb') {
       d.splice(d.indexOf('bomb'), 1);
       d.unshift('bomb');
     }
+    if (c && S.lay == 'first') [c.x, c.y] = FIRST;
     balls = c ? [c] : [];
-    const fix = S.lay == 'pock' || S.lay == 'pyr',
-      mir = gpick([1, -1]),
+    const fix = S.lay == 'pock' || S.lay == 'pyr' || S.lay == 'first',
+      mir = S.lay == 'first' ? 1 : gpick([1, -1]),
       sx = fix ? 0 : grnd(-18, 18),
       sy = fix ? 0 : 14 + grnd(-26, 20),
-      j = S.lay == 'pyr' ? 0 : 2.5,
+      j = S.lay == 'pyr' || S.lay == 'first' ? 0 : 2.5,
       q0 = grnd(0, 7) | 0;
     LAYS[S.lay]
       [1](d.length)

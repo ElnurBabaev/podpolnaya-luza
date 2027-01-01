@@ -39,6 +39,25 @@ const cloudKey = k => k.replace('.', '_'),
       } catch (e) {}
     },
   };
+// Играет только последняя открытая вкладка: две сразу затирали бы друг другу монеты и вечер
+const TAB = Math.random().toString(36).slice(2);
+ls.set('luza.tab', TAB);
+window.notMine = () => {
+  const v = ls.get('luza.tab');
+  return !!v && v !== TAB;
+};
+const tabCheck = () => {
+  if (window.frozen || !notMine()) return;
+  window.frozen = true;
+  if (window.hush) hush(true);
+  document.getElementById('lock').hidden = false;
+  document.getElementById('here').onclick = () => location.reload();
+};
+addEventListener('storage', e => {
+  if (e.key === 'luza.tab') tabCheck();
+});
+addEventListener('pageshow', tabCheck);
+addEventListener('visibilitychange', tabCheck);
 const cloudOn = since('6.9') && !!TG.CloudStorage;
 const dirty = new Set();
 let cloudT = 0,
@@ -46,7 +65,7 @@ let cloudT = 0,
 function flush() {
   clearTimeout(cloudT);
   cloudT = 0;
-  if (!cloudOn || !cloudReady || !dirty.size) return;
+  if (!cloudOn || !cloudReady || !dirty.size || notMine()) return;
   ls.set('luza.ts', Date.now());
   dirty.add('luza.ts');
   for (const k of dirty) {
@@ -179,6 +198,8 @@ if (inTG) {
     tgTry(() => TG.setBackgroundColor('#f1e3c2'));
   }
   if (since('7.10')) tgTry(() => TG.setBottomBarColor('#f1e3c2'));
+  // стол вертикальный: держим экран так, если игру открыли не боком
+  if (since('8.0') && innerHeight > innerWidth) tgTry(() => TG.lockOrientation());
   document.documentElement.classList.add('tg');
   // позвать друзей: Telegram сам покажет выбор чата
   window.tgShare = t =>
@@ -274,6 +295,7 @@ const FILES = [
   'sound',
   'physics',
   'turn',
+  'coach',
   'screens',
   'draw',
   'menus',
@@ -292,16 +314,34 @@ const loadFail = () => {
   if (window.loadFailed) return;
   window.loadFailed = true;
   const c = document.getElementById('card');
+  document.getElementById('ov').className = '';
   c.innerHTML =
-    '<h2 class="ctr">Не загрузилось</h2><p class="ctr">Проверь интернет и попробуй ещё раз.</p><button id="rl">Обновить</button>';
+    '<h2 class="ctr">Не загрузилось</h2><p class="ctr">Проверь интернет и попробуй ещё раз. Не помогло — обнови браузер.</p><button id="rl">Обновить</button>';
   document.getElementById('rl').onclick = () => location.reload();
 };
+// файл скачался, но браузер его не понял: без этого экран загрузки висел бы вечно
+addEventListener('error', e => {
+  if (!window.mainOk && /\/js\//.test(e.filename || '')) loadFail();
+});
+// полоса загрузки: каждый файл и портрет Розы двигают её вперёд
+let bootN = 0;
+window.bootStep = () => {
+  const b = document.getElementById('bb');
+  if (b) b.style.width = Math.min(100, (++bootN / (FILES.length + 1)) * 100) + '%';
+};
+setTimeout(() => {
+  const b = document.getElementById('bt');
+  if (b) b.textContent = 'Интернет медленный. Ещё немного…';
+}, 8000);
 hydrate().then(() => {
   if (window.RATE) RATE.push();
   for (const f of FILES) {
     const s = document.createElement('script');
     s.async = false;
     s.onerror = loadFail;
+    s.onload = () => {
+      bootStep();
+    };
     s.src = fileUrl(f);
     document.body.append(s);
   }

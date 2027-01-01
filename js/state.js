@@ -109,6 +109,7 @@ const base0 = () => ({
   kg: 0,
   vic: 0,
   win: 0,
+  tut: 0,
   kb: 'tilt',
   bs: 0,
   v: 3,

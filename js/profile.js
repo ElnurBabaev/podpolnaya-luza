@@ -69,7 +69,14 @@ let P = {
   era: 3,
 };
 try {
-  const o = JSON.parse(store.get('luza.profile'));
+  const raw = store.get('luza.profile');
+  let o = null;
+  try {
+    o = JSON.parse(raw);
+  } catch (e) {
+    // запись испорчена: берём копию, сделанную при прошлом удачном запуске
+    o = JSON.parse(store.get('luza.bak'));
+  }
   if (o ? o.era !== 3 : best || store.get('luza.run')) {
     store.set('luza.old', JSON.stringify({ p: o, best }));
     best = 0;
@@ -78,6 +85,7 @@ try {
     store.set('luza.profile', JSON.stringify(P));
   } else if (o) {
     P = { ...P, ...o, on: { ...P.on, ...o.on } };
+    store.set('luza.bak', JSON.stringify(P));
     for (const t in WARE) if (!WARE[t][1][P.on[t]]) P.on[t] = Object.keys(WARE[t][1])[0];
   }
 } catch (e) {}

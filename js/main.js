@@ -51,6 +51,7 @@ function showPull() {
   const p = $('pull');
   if (!aim || S.phase != 'aim') {
     p.hidden = true;
+    coach();
     return;
   }
   p.hidden = false;
@@ -58,6 +59,7 @@ function showPull() {
     dy = aim.cy - aim.y;
   p.style.transform = `translate(${aim.x}px,${aim.y}px)`;
   p.style.setProperty('--c', aim.on && pow > 0.8 ? OCH : PAP);
+  coach();
   const l = p.lastElementChild;
   l.style.width = Math.max(0, Math.hypot(dx, dy) - 22) + 'px';
   l.style.transform = `rotate(${Math.atan2(dy, dx)}rad) translate(22px,-50%)`;
@@ -149,6 +151,9 @@ function start() {
   } catch (e) {}
   if (d && d.deck && d.v == 3 && !['menu', 'over'].includes(d.phase)) {
     S = { ...fresh(), ...d };
+    // прошлый запуск сломался на этом ударе: возвращаем стол до удара и не повторяем его
+    if (store.get('luza.safe') == '1') delete S.sh;
+    store.set('luza.safe', '0');
     if (!S.ord || S.ord.length != 5) S.ord = newOrd();
     delete S.ev;
     delete S.nx;
@@ -209,9 +214,19 @@ function start() {
       .catch(() => {});
 }
 const hot = window.claude && window.claude.hot;
-load(pack);
+const launch = () => {
+  try {
+    start();
+  } catch (e) {
+    return broke(e);
+  }
+  // тяжёлое качаем, когда главный экран уже на месте
+  load(pack);
+  restPics();
+};
 pics().then(() => {
-  if (window.loadFailed) return; // один из файлов не скачался, на экране уже просьба обновить
-  if (hot && hot.ready) hot.ready(start);
-  else start();
+  if (window.loadFailed || window.frozen) return; // на экране уже просьба обновить
+  if (hot && hot.ready) hot.ready(launch);
+  else launch();
 });
+window.mainOk = true;
