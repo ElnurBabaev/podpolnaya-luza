@@ -1,0 +1,10 @@
+# /etc/systemd/system/firepool-backup.service
+[Unit]
+Description=Копия базы FirePool
+
+[Service]
+Type=oneshot
+User=firepool
+WorkingDirectory=/opt/firepool
+Environment=DATA_DIR=/var/lib/firepool
+ExecStart=/usr/bin/node --no-warnings server/admin.mjs backup /var/lib/firepool/backups

@@ -1,7 +1,7 @@
 'use strict';
 function show(h) {
   tipOff();
-  $('ov').classList.remove('home');
+  $('ov').classList.remove('home', 'boot');
   $('ov').classList.toggle('wallp', S.phase == 'menu');
   $('card').innerHTML = h;
   $('ov').hidden = false;
@@ -21,15 +21,24 @@ const go = () => {
   cv.focus({ preventScroll: true });
 };
 const can = k => `<canvas data-k="${k}" width="16" height="16"></canvas>`;
+// переключатель языка: на кнопке язык, на который она меняет. Незаконченный вечер сохранён, после перезагрузки его можно продолжить
+const langBtn = (c = 'lang') =>
+    `<button class="${c}" id="lg" lang="${LANG == 'en' ? 'ru' : 'en'}">${LANG == 'en' ? 'Русский' : 'English'}</button>`,
+  langWire = () => {
+    $('lg').onclick = () => {
+      store.set('luza.lang', LANG == 'en' ? 'ru' : 'en');
+      location.reload();
+    };
+  };
 // главный экран. later — как продолжить отложенный забег
 let later = null;
 const scene = () =>
-  `<div class="scene">${SCENE}<h1 aria-label="FirePool"><em aria-hidden="true">Fire</em><span aria-hidden="true">P${OB8}${OB3}L</span></h1>${port(later ? foe().a : 'owl')}</div>`;
+  `<div class="scene">${SCENE}<h1 aria-label="FirePool"><em aria-hidden="true">Fire</em><span aria-hidden="true">P${OB8}${OB3}L</span></h1>${port(later ? foe().a : 'owl')}${langBtn()}</div>`;
 function menu() {
   S.phase = 'menu';
   const h = later;
   show(
-    `${scene()}<div class="panel">${h ? `<button id="go">Продолжить<small>${where()}, ${foe().n}</small></button><button class="alt" id="nw">Новая игра</button>` : '<button id="go">Играть</button>'}<nav${window.RATE ? '' : ' class="five"'}><button id="wd">Магазин</button>${window.RATE ? '<button id="rt">Рейтинг</button>' : ''}<button id="gl">Задания<small>${P.done.length} из ${GOALS.length}</small></button><button id="hw">Правила</button><button id="sb">Настройки</button><button id="wl">Стена славы<small>${P.st.fuses || 0} из 6</small></button></nav><div class="foot"><span>${best ? `Рекорд: ${best} ${pl(best, 'стол', 'стола', 'столов')}` : 'Бильярд с бомбами'}</span>${purse()}</div></div>`,
+    `${scene()}<div class="panel">${h ? `<button id="go">${_t`Продолжить`}<small>${where()}, ${foe().n}</small></button><button class="alt" id="nw">${_t`Новая игра`}</button>` : `<button id="go">${_t`Играть`}</button>`}<nav${window.RATE ? '' : ' class="five"'}><button id="wd">${_t`Магазин`}</button>${window.RATE ? `<button id="rt">${_t`Рейтинг`}</button>` : ''}<button id="gl">${_t`Задания`}<small>${_t`${P.done.length} из ${GOALS.length}`}</small></button><button id="hw">${_t`Правила`}</button><button id="sb">${_t`Настройки`}</button><button id="wl">${_t`Стена славы`}<small>${_t`${P.st.fuses || 0} из 6`}</small></button></nav><div class="foot"><span>${best ? _t`Рекорд: ${best} ${pl(best, 'стол', 'стола', 'столов')}` : _t('Бильярд с бомбами')}</span>${purse()}</div></div>`,
   );
   $('ov').classList.add('home');
   if (document.activeElement) document.activeElement.blur();
@@ -48,13 +57,14 @@ function menu() {
     b.onclick = () => {
       if (S.round && !b.dataset.sure) {
         b.dataset.sure = 1;
-        b.textContent = 'Точно? Забег сгорит';
+        b.textContent = _t('Точно? Забег сгорит');
         b.className = 'red';
         return;
       }
       fresh1();
     };
   }
+  langWire();
   $('wd').onclick = () => ware('ball', menu);
   if (window.RATE) $('rt').onclick = () => ranks(menu);
   $('sb').onclick = () => settings(menu);
@@ -73,8 +83,14 @@ function leave() {
   menu();
 }
 const pl = (n, a, b, c) =>
-  n % 10 == 1 && n % 100 != 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
-const where = () => (S.round <= KR ? `Стол ${S.round + 1} из ${KR + 1}` : `Без конца, стол ${S.round + 1}`);
+  LANG == 'en'
+    ? _t(n == 1 ? a : b)
+    : n % 10 == 1 && n % 100 != 11
+      ? a
+      : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20)
+        ? b
+        : c;
+const where = () => (S.round <= KR ? _t`Стол ${S.round + 1} из ${KR + 1}` : _t`Без конца, стол ${S.round + 1}`);
 // дорога вечера: столы, босс посередине и хозяин подполья в конце
 const road = () =>
   S.round > KR
@@ -83,23 +99,27 @@ const road = () =>
 // Правила вводятся по одному-три за комнату. Урок комнаты виден, пока её ни разу не прошли
 const LESSONS = [
   [
-    ['cue', 'Удар', 'потяни палец назад в любом месте экрана и отпусти'],
-    ['plain', 'Заказ', 'подсвеченный шар в подсвеченную лузу даёт ×5'],
-    ['coin', 'Банк', 'очки за удар копятся в банке. Нажми «Забрать», пока биток не упал в лузу и не сжёг их'],
+    ['cue', _t('Удар'), _t('потяни палец назад в любом месте экрана и отпусти')],
+    ['plain', _t('Заказ'), _t('подсвеченный шар в подсвеченную лузу даёт ×5')],
+    ['coin', _t('Банк'), _t('очки за удар копятся в банке. Нажми «Забрать», пока биток не упал в лузу и не сжёг их')],
   ],
   [
-    ['plain', 'Точный удар', 'шар от битка сразу упал в лузу. После него ещё 5 шаров умножают счёт'],
-    ['energy', 'Энергия', 'каждый стук её тратит, каждый забитый шар добавляет. Кончилась — шары встают'],
-    ['ball:classic', 'Промах', 'теперь удар без забитых шаров сжигает четверть банка'],
+    ['plain', _t('Точный удар'), _t('шар от битка сразу упал в лузу. После него ещё 5 шаров умножают счёт')],
+    ['energy', _t('Энергия'), _t('каждый стук её тратит, каждый забитый шар добавляет. Кончилась — шары встают')],
+    ['ball:classic', _t('Промах'), _t('теперь удар без забитых шаров сжигает четверть банка')],
   ],
   [
-    ['trail:fire', 'Риск', 'не забирай банк и забивай подряд: каждый следующий удар начнётся с множителем выше'],
-    ['doll', 'Трюки', 'от борта, дуплет, передача, два шара за удар. Все они умножают друг друга'],
+    [
+      'trail:fire',
+      _t('Риск'),
+      _t('не забирай банк и забивай подряд: каждый следующий удар начнётся с множителем выше'),
+    ],
+    ['doll', _t('Трюки'), _t('от борта, дуплет, передача, два шара за удар. Все они умножают друг друга')],
   ],
-  [['chip', 'Слияние', 'у парных карт три уровня. Доведи обе до третьего, и они станут суперкартой']],
+  [['chip', _t('Слияние'), _t('у парных карт три уровня. Доведи обе до третьего, и они станут суперкартой')]],
 ];
 const lesson = () =>
-  S.round < LESSONS.length && (P.st.foes || 0) <= S.round
+  !S.tut && S.round < LESSONS.length && (P.st.foes || 0) <= S.round
     ? `<ul class="how">${LESSONS[S.round].map(([k, t, d]) => `<li>${can(k)}<span><b>${t}:</b> ${d}</span></li>`).join('')}</ul>`
     : '';
 // kept — стол уже восстановлен из сохранения, расставлять заново не надо
@@ -115,15 +135,20 @@ function intro(kept) {
   hud();
   const f = foe();
   show(
-    `${bill(f.a, f.n)}${road()}<p class="ctr sm">${where()}${kingNow() ? '. Финал вечера' : f.boss ? '. Босс' : `. Дальше ${f.c == 1 ? 'финал' : 'босс'}: ${bossName(f.c)}`}</p><p class="quo">«${f.s}»</p><div class="need"><span>Набери<br>за ${S.shots} ${pl(S.shots, 'удар', 'удара', 'ударов')}</span><b class="goal">${fmt(f.t)}</b></div>${f.r ? `<p class="law"><strong>${S.hard ? 'Злое правило' : 'Правило босса'}</strong>${f.ir || f.r}</p>` : ''}<p class="ctr sm">Расстановка: ${LAYS[S.lay][0].toLowerCase()}</p>${lesson()}${mine()}<button id="go">Играть</button>`,
+    `${bill(f.a, f.n)}${road()}<p class="ctr sm">${where()}${kingNow() ? _t('. Финал вечера') : f.boss ? _t('. Босс') : _t`. Дальше ${f.c == 1 ? _t('финал') : _t('босс')}: ${bossName(f.c)}`}</p><p class="quo">${_t`«${f.s}»`}</p><div class="need"><span>${_t`Набери<br>за ${S.shots} ${pl(S.shots, 'удар', 'удара', 'ударов')}`}</span><b class="goal">${fmt(f.t)}</b></div>${f.r ? `<p class="law"><strong>${S.hard ? _t('Злое правило') : _t('Правило босса')}</strong>${f.ir || f.r}</p>` : ''}<p class="ctr sm">${_t`Расстановка: ${LAYS[S.lay][0].toLowerCase()}`}</p>${lesson()}${mine()}<button id="go">${_t`Играть`}</button>`,
   );
   $('go').onclick = () => {
     wake();
-    S.phase = 'aim';
-    mult = startM();
-    go();
-    hud();
+    sit();
   };
+}
+// сел за стол
+function sit() {
+  if (S.phase != 'intro') return;
+  S.phase = 'aim';
+  mult = startM();
+  go();
+  hud();
 }
 function won() {
   const hard = S.hard,
@@ -146,30 +171,44 @@ function won() {
   stat('foes', S.round + 1);
   if (S.used <= 2) stat('one', 1);
   S.round++;
+  S.tut = 0;
   S.hard = 0;
   S.path = -1;
   goals();
-  for (const k in KITS) if (KITS[k].need > was && kitOn(k)) toast(`Открыт новый кий: «${KITS[k].n}»`);
+  for (const k in KITS) if (KITS[k].need > was && kitOn(k)) toast(_t`Открыт новый кий: «${KITS[k].n}»`);
   if (S.round > best && S.v == 3) {
     best = S.round;
     S.rec = 1;
     store.set('luza.best', best);
   }
   S.phase = 'card';
-  S.msg = `+${pay} ${pl(pay, 'жетон', 'жетона', 'жетонов')} на вечер и +${cn(gold)} в копилку${boss ? '. Босс обыгран! Следующий круг злее, а карты сейчас только редкие' : S.round % 5 == 4 ? `. Впереди босс: ${bossName((S.round / 5) | 0)}` : ''}`;
+  S.msg = _t`+${pay} ${pl(pay, 'жетон', 'жетона', 'жетонов')} на вечер и +${cn(gold)} в копилку${boss ? _t('. Босс обыгран! Следующий круг злее, а карты сейчас только редкие') : S.round % 5 == 4 ? _t`. Впереди босс: ${bossName((S.round / 5) | 0)}` : ''}`;
   deal(hard || boss);
-  if (hard) S.msg += '. За злую комнату карты только редкие и легендарные';
+  if (hard) S.msg += _t('. За злую комнату карты только редкие и легендарные');
   topOf(evening());
-  if (window.RATE) RATE.push();
+  if (window.RATE) {
+    RATE.push();
+    // первый выигранный стол: самое время спросить имя для рейтинга
+    if (!kw && RATE.ask()) {
+      keepRun();
+      return sign(cards);
+    }
+  }
   if (!kw) return cards();
   play('trick', { g: 0.6, i: 4 });
   play('total', { g: 0.7, i: 3, d: 0.3 });
   crown();
 }
 /* ---------- выбор кия, развилка, случайные встречи ---------- */
-function begin(k) {
+function begin(k, again) {
+  // с билетом сервера вечер идёт в рейтинг
+  const tk = window.RATE ? RATE.ticket() : null;
+  if (tk) gs = tk.s | 0;
   S = fresh(k);
   later = null;
+  // самый первый вечер начинается с урока за столом
+  if (!P.st.shots || again) S.tut = 1;
+  logStart(tk);
   P.kit = k;
   save();
   if (k == 'trade') {
@@ -177,22 +216,24 @@ function begin(k) {
     table();
     hud();
     roll();
-    shop('Барыга заходит с чёрного хода. Закупись перед первым столом.');
+    shop(_t('Барыга заходит с чёрного хода. Закупись перед первым столом.'));
   } else intro();
 }
 function kits(back) {
   if (!P.st.shots) return begin('wood');
   const on = KITS[P.kit] && kitOn(P.kit) ? P.kit : 'wood';
   show(
-    `<div class="row"><h2>Выбери кий</h2><button class="alt" id="x" aria-label="Назад">×</button></div><div class="perks">${Object.keys(
+    `<div class="row"><h2>${_t`Выбери кий`}</h2><button class="alt" id="x" aria-label="${_t`Назад`}">×</button></div><div class="perks">${Object.keys(
       KITS,
     )
       .map(k => {
         const q = KITS[k],
           o = kitOn(k);
-        return `<button class="perk${o ? '' : ' lock'}" data-kit="${k}" ${o ? '' : 'disabled'} ${k == on ? 'data-own' : ''}><span class="art">${vs(q.i)}</span><span class="tx"><strong>${q.n}</strong>${o ? '' : `<small>Пройди ${q.need} ${pl(q.need, 'стол', 'стола', 'столов')} за вечер</small>`}${kitT(k)}</span></button>`;
+        return `<button class="perk${o ? '' : ' lock'}" data-kit="${k}" ${o ? '' : 'disabled'} ${k == on ? 'data-own' : ''}><span class="art">${vs(q.i)}</span><span class="tx"><strong>${q.n}</strong>${o ? '' : `<small>${_t`Пройди ${q.need} ${pl(q.need, 'стол', 'стола', 'столов')} за вечер`}</small>`}${kitT(k)}</span></button>`;
       })
-      .join('')}</div><p class="sm">Кий остаётся с тобой до конца вечера: девять столов, а за десятым Дон Крысон.</p>`,
+      .join(
+        '',
+      )}</div><p class="sm">${_t`Кий остаётся с тобой до конца вечера: девять столов, а за десятым Дон Крысон.`}</p>`,
   );
   $('x').onclick = back;
   for (const b of $('card').querySelectorAll('[data-kit]'))
@@ -206,13 +247,17 @@ const hub = () => {
   S.phase = 'shop';
   shop();
 };
-const onward = () => (S.round && S.round % 5 != 4 ? path() : intro());
+const onward = () => {
+  if (S.phase != 'shop') return;
+  rec('x');
+  S.round && S.round % 5 != 4 ? path() : intro();
+};
 // две двери внутри круга: обычная комната у Розы или злая с правилом одного из боссов
 function path() {
   S.hard = 0;
   if (S.path !== S.round) {
     S.path = S.round;
-    S.hb = pick([1, 2, 3, 4, 5]);
+    S.hb = gpick([1, 2, 3, 4, 5]);
   }
   S.phase = 'path';
   keepRun();
@@ -221,20 +266,25 @@ function path() {
   const door = h => {
     S.hard = h;
     const f = foe(),
-      o = `<button class="door${h ? ' evil' : ''}" data-d="${h}"><span class="dp">${face(f.a)}</span><small>${h ? 'Злая комната' : 'Обычная комната'}</small><strong>${f.n}</strong><b>${fmt(f.t)}</b><strong class="ds">${maxS()} ${pl(maxS(), 'удар', 'удара', 'ударов')}</strong><span>${f.r || 'Без особых правил.'}</span><em>${h ? 'Награда: редкая или легендарная карта и +3 жетона' : 'Награда: карта на выбор'}</em></button>`;
+      o = `<button class="door${h ? ' evil' : ''}" data-d="${h}"><span class="dp">${face(f.a)}</span><small>${h ? _t('Злая комната') : _t('Обычная комната')}</small><strong>${f.n}</strong><b>${fmt(f.t)}</b><strong class="ds">${maxS()} ${pl(maxS(), 'удар', 'удара', 'ударов')}</strong><span>${f.r || _t('Без особых правил.')}</span><em>${h ? _t('Награда: редкая или легендарная карта и +3 жетона') : _t('Награда: карта на выбор')}</em></button>`;
     S.hard = 0;
     return o;
   };
   show(
-    `<h2 class="ctr">Комната ${p + 1} из 4</h2>${road()}<p class="ctr sm">${where()}. В конце круга ждёт <b>${boss}</b></p><div class="doors">${door(0)}${door(1)}</div>${mine()}`,
+    `<h2 class="ctr">${_t`Комната ${p + 1} из 4`}</h2>${road()}<p class="ctr sm">${_t`${where()}. В конце круга ждёт <b>${boss}</b>`}</p><div class="doors">${door(0)}${door(1)}</div>${mine()}`,
   );
   for (const b of $('card').querySelectorAll('[data-d]'))
     b.onclick = () => {
       wake();
       play('card', { g: 0.7 });
-      S.hard = +b.dataset.d;
-      intro();
+      enter(+b.dataset.d);
     };
+}
+function enter(h) {
+  if (S.phase != 'path') return;
+  rec('d' + h);
+  S.hard = h;
+  intro();
 }
 const evening = () => ({
   r: S.round,
@@ -365,14 +415,14 @@ async function drawPoster(d) {
   x.textAlign = 'center';
   x.fillStyle = INK;
   const big = d.w
-    ? 'Подполье твоё'
+    ? _t('Подполье твоё')
     : d.r
-      ? `${d.r} ${pl(d.r, 'стол', 'стола', 'столов')} за вечер`
-      : 'Первый стол не сдался';
+      ? _t`${d.r} ${pl(d.r, 'стол', 'стола', 'столов')} за вечер`
+      : _t('Первый стол не сдался');
   fit(big.toUpperCase(), 124, 960);
   x.fillText(big.toUpperCase(), 540, 1008);
   x.fillStyle = '#a51f16';
-  const l2 = `${d.w ? `${d.r} ${pl(d.r, 'стол', 'стола', 'столов')} за вечер. ` : ''}Лучший удар ${fmt(d.s)}, множитель ×${fmt(d.m)}`;
+  const l2 = _t`${d.w ? _t`${d.r} ${pl(d.r, 'стол', 'стола', 'столов')} за вечер. ` : ''}Лучший удар ${fmt(d.s)}, множитель ×${fmt(d.m)}`;
   fit(l2, 54, 960, 600);
   x.fillText(l2, 540, 1080);
   // карты вечера
@@ -397,7 +447,7 @@ async function drawPoster(d) {
   x.fillStyle = PAP;
   x.font = F(46, 600);
   x.textAlign = 'left';
-  x.fillText(`Кий «${(KITS[d.kit] || KITS.wood).n}»`, 54, 1315);
+  x.fillText(_t`Кий «${(KITS[d.kit] || KITS.wood).n}»`, 54, 1315);
   x.textAlign = 'right';
   x.fillText('@fire_pool_bot', w - 54, 1315);
   if (d.rec) {
@@ -419,8 +469,8 @@ async function drawPoster(d) {
     x.fillStyle = INK;
     x.textAlign = 'center';
     x.font = F(44);
-    x.fillText('НОВЫЙ', 0, -4);
-    x.fillText('РЕКОРД', 0, 46);
+    x.fillText(_t('НОВЫЙ'), 0, -4);
+    x.fillText(_t('РЕКОРД'), 0, 46);
     x.restore();
   }
   return c;
@@ -428,31 +478,31 @@ async function drawPoster(d) {
 let posN = 0;
 async function poster(d, back) {
   const id = ++posN,
-    head = '<div class="row"><h2>Афиша</h2><button class="alt" id="x" aria-label="Закрыть">×</button></div>',
+    head = `<div class="row"><h2>${_t`Афиша`}</h2><button class="alt" id="x" aria-label="${_t`Закрыть`}">×</button></div>`,
     end = () => {
       $('x').onclick = () => {
         posN++;
         back();
       };
     };
-  show(head + '<p class="ctr" role="status">Печатаем…</p>');
+  show(head + `<p class="ctr" role="status">${_t`Печатаем…`}</p>`);
   end();
   let c;
   try {
     c = await drawPoster(d);
   } catch (e) {
     if (id == posN) {
-      show(head + '<p class="ctr">Афиша не напечаталась. Проверь интернет и попробуй ещё раз.</p>');
+      show(head + `<p class="ctr">${_t`Афиша не напечаталась. Проверь интернет и попробуй ещё раз.`}</p>`);
       end();
     }
     return;
   }
   if (id != posN) return;
   const txt = d.w
-    ? `Дон Крысон обыгран! ${d.r} ${pl(d.r, 'стол', 'стола', 'столов')} за вечер в FirePool, лучший удар ${fmt(d.s)}. Повторишь?`
+    ? _t`Дон Крысон обыгран! ${d.r} ${pl(d.r, 'стол', 'стола', 'столов')} за вечер в FirePool, лучший удар ${fmt(d.s)}. Повторишь?`
     : d.r
-      ? `Мой вечер в FirePool: ${d.r} ${pl(d.r, 'стол', 'стола', 'столов')}, лучший удар ${fmt(d.s)}. Обыграешь?`
-      : 'Попробуй пройти первый стол в FirePool!';
+      ? _t`Мой вечер в FirePool: ${d.r} ${pl(d.r, 'стол', 'стола', 'столов')}, лучший удар ${fmt(d.s)}. Обыграешь?`
+      : _t('Попробуй пройти первый стол в FirePool!');
   let url = '',
     file = null;
   try {
@@ -466,7 +516,7 @@ async function poster(d, back) {
     can = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
   } catch (e) {}
   show(
-    `${head}<div class="post"></div>${can ? '<button id="sh">Отправить афишу</button>' : ''}${window.tgShare ? `<button class="${can ? 'alt' : ''}" id="tgs">Позвать друзей в Telegram</button>` : url && !can && !window.claude ? '<a class="btn" id="dl" download="FirePool.png">Скачать картинку</a>' : ''}<p class="sm ctr">${can ? 'Картинку можно и сохранить: подержи на ней палец.' : 'Чтобы сохранить афишу, подержи на ней палец или сделай скриншот.'}</p>`,
+    `${head}<div class="post"></div>${can ? `<button id="sh">${_t`Отправить афишу`}</button>` : ''}${window.tgShare ? `<button class="${can ? 'alt' : ''}" id="tgs">${_t`Позвать друзей в Telegram`}</button>` : url && !can && !window.claude ? `<a class="btn" id="dl" download="FirePool.png">${_t`Скачать картинку`}</a>` : ''}<p class="sm ctr">${can ? _t('Картинку можно и сохранить: подержи на ней палец.') : _t('Чтобы сохранить афишу, подержи на ней палец или сделай скриншот.')}</p>`,
   );
   end();
   const p = $('card').querySelector('.post');
@@ -488,7 +538,7 @@ function crown() {
     left = 6 - (P.st.fuses || 0),
     d = evening();
   show(
-    `<div class="won">${bill('rat', 'Подполье твоё')}</div><p class="quo">«${S.kg ? 'Всерьёз, говоришь? Ну, снимаю корону. Носи.' : 'Сорок лет за этим столом. Ладно. Ключи на стойке, свет погасишь сам.'}»</p><ul class="pts"><li><span>Пройдено столов</span><b>${S.round}</b></li><li><span>Лучший удар</span><b>${fmt(d.s)}</b></li><li><span>Лучший множитель</span><b>×${fmt(d.m)}</b></li><li><span>В копилку</span><b>+${cn(S.gold || 0)}</b></li></ul>${f1 ? `<div class="prize">${can('ball:king')}<span><strong>Биток «Корона»</strong><br>Такой есть только у победителей. Надеть можно в магазине.</span></div>` : `<p class="ctr">Это победа номер <b>${n}</b>.</p>`}${left > 0 ? `<p class="sm ctr">Но это он ещё поддавался. Собери все шесть суперкарт (есть ${6 - left}), и Дон сыграет всерьёз.</p>` : ''}<button id="fin">Закончить победой</button><button class="alt" id="ps">Афиша победы</button><button class="alt" id="kk">Играть без конца</button>`,
+    `<div class="won">${bill('rat', _t('Подполье твоё'))}</div><p class="quo">${_t`«${S.kg ? _t('Всерьёз, говоришь? Ну, снимаю корону. Носи.') : _t('Сорок лет за этим столом. Ладно. Ключи на стойке, свет погасишь сам.')}»`}</p><ul class="pts"><li><span>${_t`Пройдено столов`}</span><b>${S.round}</b></li><li><span>${_t`Лучший удар`}</span><b>${fmt(d.s)}</b></li><li><span>${_t`Лучший множитель`}</span><b>×${fmt(d.m)}</b></li><li><span>${_t`В копилку`}</span><b>+${cn(S.gold || 0)}</b></li></ul>${f1 ? `<div class="prize">${can('ball:king')}<span><strong>${_t`Биток «Корона»`}</strong><br>${_t`Такой есть только у победителей. Надеть можно в магазине.`}</span></div>` : `<p class="ctr">${_t`Это победа номер <b>${n}</b>.`}</p>`}${left > 0 ? `<p class="sm ctr">${_t`Но это он ещё поддавался. Собери все шесть суперкарт (есть ${6 - left}), и Дон сыграет всерьёз.`}</p>` : ''}<button id="fin">${_t`Закончить победой`}</button><button class="alt" id="ps">${_t`Афиша победы`}</button><button class="alt" id="kk">${_t`Играть без конца`}</button>`,
   );
   $('fin').onclick = () => {
     S.phase = 'over';
@@ -512,7 +562,8 @@ function roll() {
 const item = k => BALL[k] || MOD[k];
 function buy(i) {
   const k = S.offers[i];
-  if (!k || S.money < item(k)[2]) return false;
+  if (S.phase != 'shop' || !k || S.money < item(k)[2]) return false;
+  rec('b' + i);
   S.money -= item(k)[2];
   if (BALL[k]) S.deck.push(k);
   else S.mods[k]++;
@@ -523,17 +574,17 @@ function buy(i) {
 function shop(msg = '') {
   keepRun();
   show(
-    `<div class="row"><h2>Чёрный ход</h2><span class="purse">${can('chip')}<b>${S.money}</b></span></div>${msg ? `<p>${msg}</p>` : ''}<div class="shop">${S.offers.map((k, i) => (k ? `<button data-i="${i}" ${S.money < item(k)[2] ? 'disabled' : ''}>${can(k)}<strong>${item(k)[0]}</strong><span>${item(k)[1]}</span><b>${item(k)[2]} ${pl(item(k)[2], 'жетон', 'жетона', 'жетонов')}</b></button>` : '<button disabled>Куплено</button>')).join('')}</div>${
+    `<div class="row"><h2>${_t`Чёрный ход`}</h2><span class="purse">${can('chip')}<b>${S.money}</b></span></div>${msg ? `<p>${msg}</p>` : ''}<div class="shop">${S.offers.map((k, i) => (k ? `<button data-i="${i}" ${S.money < item(k)[2] ? 'disabled' : ''}>${can(k)}<strong>${item(k)[0]}</strong><span>${item(k)[1]}</span><b>${item(k)[2]} ${pl(item(k)[2], 'жетон', 'жетона', 'жетонов')}</b></button>` : `<button disabled>${_t`Куплено`}</button>`)).join('')}</div>${
       upList().length
-        ? `<div><p class="sm">Прокачка карт${S.upg ? '. На сегодня всё, приходи после следующего стола.' : ', один уровень за визит'}</p><div class="ups">${upList()
+        ? `<div><p class="sm">${_t`Прокачка карт${S.upg ? _t('. На сегодня всё, приходи после следующего стола.') : _t(', один уровень за визит')}`}</p><div class="ups">${upList()
             .sort((a, b) => !!PAIR[b] - !!PAIR[a] || has(b) - has(a))
             .map(
               k =>
-                `<button class="alt" data-u="${k}" ${S.upg || S.money < upCost(k) ? 'disabled' : ''}><span class="art" data-r="${CARDS[k][2]}">${cimg(k)}</span><span><strong>${CARDS[k][0]}</strong>${pips(has(k), CARDS[k][3])}<small>Ур. ${has(k) + 1}: ${LVT[k] ? LVT[k](has(k) + 1) : CARDS[k][1]}</small></span><b>${upCost(k)}</b></button>`,
+                `<button class="alt" data-u="${k}" ${S.upg || S.money < upCost(k) ? 'disabled' : ''}><span class="art" data-r="${CARDS[k][2]}">${cimg(k)}</span><span><strong>${CARDS[k][0]}</strong>${pips(has(k), CARDS[k][3])}<small>${_t`Ур. ${has(k) + 1}: ${LVT[k] ? LVT[k](has(k) + 1) : CARDS[k][1]}`}</small></span><b>${upCost(k)}</b></button>`,
             )
             .join('')}</div></div>`
         : ''
-    }${mine()}<div><p class="sm">Твои шары</p><div class="deck">${S.deck.map(k => can(k).replace('<canvas', `<canvas ${chipA(k, BALL[k][0])}`)).join('')}</div></div><div class="row"><button class="alt" id="re" ${S.money < 1 ? 'disabled' : ''}>Другой товар за 1</button><button id="nx">Дальше</button></div><button class="alt" id="hw">Как играть</button>`,
+    }${mine()}<div><p class="sm">${_t`Твои шары`}</p><div class="deck">${S.deck.map(k => can(k).replace('<canvas', `<canvas ${chipA(k, BALL[k][0])}`)).join('')}</div></div><div class="row"><button class="alt" id="re" ${S.money < 1 ? 'disabled' : ''}>${_t`Другой товар за 1`}</button><button id="nx">${_t`Дальше`}</button></div><button class="alt" id="hw">${_t`Как играть`}</button>`,
   );
   $('hw').onclick = () => help(() => shop());
   for (const b of $('card').querySelectorAll('[data-i]'))
@@ -547,14 +598,17 @@ function shop(msg = '') {
       if (!z) return;
       play('card', { g: 0.7 });
       goals();
-      z === true ? shop(`${CARDS[k][0]}: теперь ${has(k)}-й уровень. ${LVT[k] ? LVT[k](has(k)) : ''}`) : fusion(z);
+      z === true ? shop(_t`${CARDS[k][0]}: теперь ${has(k)}-й уровень. ${LVT[k] ? LVT[k](has(k)) : ''}`) : fusion(z);
     };
-  $('re').onclick = () => {
-    S.money--;
-    roll();
-    shop();
-  };
+  $('re').onclick = reroll;
   $('nx').onclick = onward;
+}
+function reroll() {
+  if (S.phase != 'shop' || S.money < 1) return;
+  rec('r');
+  S.money--;
+  roll();
+  shop();
 }
 function over() {
   if (window.RATE) RATE.push();
@@ -563,7 +617,7 @@ function over() {
   topOf(pd);
   const f = foe();
   show(
-    `${S.vic ? bill('rat', 'Подполье всё равно твоё') : bill(f.a, 'Стол за хозяином')}<p class="quo">${S.vic ? 'Дон Крысон обыгран, а это главное за вечер.' : `${f.n} забирает кий до завтра.`}</p><p class="ctr">Набрано <b>${fmt(S.score)}</b> из <b>${fmt(f.t)}</b>. Пройдено столов: <b>${S.round}</b>, рекорд: <b>${best}</b>.</p>${mine()}<div class="row"><span>В копилке</span>${purse()}</div><button id="go">Ещё вечер</button><button class="alt" id="ps">Афиша вечера</button><button class="alt" id="mm">Главный экран</button>`,
+    `${S.vic ? bill('rat', _t('Подполье всё равно твоё')) : bill(f.a, _t('Стол за хозяином'))}<p class="quo">${S.vic ? _t('Дон Крысон обыгран, а это главное за вечер.') : _t`${f.n} забирает кий до завтра.`}</p><p class="ctr">${_t`Набрано <b>${fmt(S.score)}</b> из <b>${fmt(f.t)}</b>. Пройдено столов: <b>${S.round}</b>, рекорд: <b>${best}</b>.`}</p>${mine()}<div class="row"><span>${_t`В копилке`}</span>${purse()}</div><button id="go">${_t`Ещё вечер`}</button><button class="alt" id="ps">${_t`Афиша вечера`}</button><button class="alt" id="mm">${_t`Главный экран`}</button>`,
   );
   later = null;
   $('mm').onclick = menu;

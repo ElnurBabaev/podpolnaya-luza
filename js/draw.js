@@ -1098,7 +1098,19 @@ function payStep(dt) {
     hud();
   }
 }
+// Одна ошибка в кадре игру не останавливает. Десять подряд — показываем, что делать, а не замерший стол
+let badN = 0;
 function frame(t) {
+  try {
+    tick(t);
+    badN = 0;
+  } catch (e) {
+    if (!badN++ || badN == 10) broke(e, badN < 10);
+    if (badN >= 10) return;
+  }
+  requestAnimationFrame(frame);
+}
+function tick(t) {
   const dt = Math.min(0.05, (t - last) / 1000 || 0);
   last = t;
   if (S.phase == 'roll' && $('ov').hidden) {
@@ -1155,5 +1167,4 @@ function frame(t) {
   fireStep(dt);
   // на главном экране стол закрыт целиком: не тратим на него батарею
   if (S.phase != 'menu') draw();
-  requestAnimationFrame(frame);
 }

@@ -28,10 +28,15 @@ function shoot(a, p) {
   if (S.phase != 'aim') return;
   const c = cue();
   if (!c) return;
+  const ai = aimInt(a),
+    pi = powInt(p);
+  a = ai / A6;
+  p = pi / 1000;
   // в памяти телефона лежит стол до удара и сам удар: закрыл игру на полпути — он повторится, а не пропадёт
   S.sh = { a, p };
   keepRun();
   delete S.sh;
+  rec('s' + ai.toString(36) + ',' + pi.toString(36));
   S.phase = 'roll';
   S.shots--;
   inc('shots');
@@ -71,8 +76,8 @@ function shoot(a, p) {
     b.wl = 0;
     b.by = null;
   }
-  c.vx = Math.cos(a) * 1350 * p;
-  c.vy = Math.sin(a) * 1350 * p;
+  c.vx = dcos(a) * 1350 * p;
+  c.vy = dsin(a) * 1350 * p;
   c.glow = 1;
   play('cue', { g: 0.35 + 0.5 * p, x: c.x });
   hud();
@@ -81,13 +86,14 @@ let note = '';
 function endShot() {
   let got = chips * mult,
     plus = '';
+  const risk = S.heat > 0;
   if (has('last') && S.shots <= 0) {
     got *= 5;
-    plus += ' Последний шанс: ×5.';
+    plus += _t(' Последний шанс: ×5.');
   }
   if (has('jack') && shotPots >= 3) {
     got *= 4;
-    plus += ' Джекпот: ×4!';
+    plus += _t(' Джекпот: ×4!');
   }
   for (const b of balls) b.vx = b.vy = 0;
   if (scratch) {
@@ -96,11 +102,11 @@ function endShot() {
   }
   if (scratch && has('safe') && !S.safe) {
     S.safe = true;
-    note = 'Страховка спасла банк. Счёт за этот удар пропал.';
+    note = _t('Страховка спасла банк. Счёт за этот удар пропал.');
     S.heat = 0;
     putCue();
   } else if (scratch) {
-    note = S.pot + got > 0 ? `Биток в лузе: ${fmt(S.pot + got)} сгорело.` : 'Биток в лузе.';
+    note = S.pot + got > 0 ? _t`Биток в лузе: ${fmt(S.pot + got)} сгорело.` : _t('Биток в лузе.');
     S.pot = 0;
     S.heat = 0;
     S.bs = 0;
@@ -122,16 +128,18 @@ function endShot() {
     if (S.v == 3) stat('s2', got);
     stat('mult', mult);
     stat('pots1', shotPots);
-    const fz = !hot5 && shotPots > 2 && !isBrk ? 'Цепочка без точного удара. ' : '';
+    const fz = !hot5 && shotPots > 2 && !isBrk ? _t('Цепочка без точного удара. ') : '';
     note =
       fz +
       (tricks.length
-        ? tricks.join(', ') + '!'
+        ? tricks.map(n => _t(n)).join(', ') + '!'
         : shotPots
           ? ''
           : cut
-            ? `Промах! Сгорело ${fmt(cut)}: ${q[1].replace('половину', 'половина')} банка.`
-            : 'Ни одного шара в лузе — множитель риска сброшен.');
+            ? _t`Промах! Сгорело ${fmt(cut)}: ${q[1].replace('половину', 'половина')} банка.`
+            : risk
+              ? _t('Ни одного шара в лузе — множитель риска сброшен.')
+              : _t('Ни одного шара в лузе.'));
     if (cut) {
       pop(W / 2, H * 0.62, '−' + fmt(cut), INK, 30);
       play('bad', { g: 0.45 });
@@ -148,7 +156,7 @@ function endShot() {
       const b = gpick(t);
       balls.splice(balls.indexOf(b), 1);
       burst(b.x, b.y, PAP, 12);
-      pop(b.x, b.y, 'Стащил!', PAP, 20);
+      pop(b.x, b.y, _t('Стащил!'), PAP, 20);
     }
     if (n) play('whoosh', { g: 0.5 });
   }
@@ -159,7 +167,7 @@ function endShot() {
       S.swept = true;
       S.money += 2;
       stat('swept', 1);
-      note += ' Стол очищен: +2 жетона!';
+      note += _t(' Стол очищен: +2 жетона!');
     }
     rack();
     pop(W / 2, H * 0.82, LAYS[S.lay][0], PAP, 24);
@@ -167,6 +175,7 @@ function endShot() {
   for (let k = 0; k < 20; k++) separate();
   S.tilt = (gpick([0, 1, 2, 3]) * Math.PI) / 2;
   S.phase = 'aim';
+  coachStep();
   if (kingNow()) {
     newRule();
     S.eat = gpick([0, 1]);
@@ -188,7 +197,8 @@ function take() {
   S.score += S.pot;
   S.pot = 0;
   S.heat = 0;
-  note = 'Забрал. Множитель снова с ×1.';
+  coachStep(true);
+  note = _t('Забрал. Множитель снова с ×1.');
   play('chips', { g: 0.75 });
   if (S.score >= foe().t) {
     S.phase = 'won';
@@ -197,9 +207,15 @@ function take() {
   } else if (S.shots <= 0) lose();
   else hud();
 }
+// сама кнопка: банк забирает игрок, а не последний удар
+function takeIt() {
+  if (S.phase != 'aim' || !S.pot || held()) return;
+  rec('t');
+  take();
+}
 $('take').onclick = () => {
   wake();
-  take();
+  takeIt();
 };
 function lose() {
   S.phase = 'over';
@@ -211,6 +227,7 @@ function keepRun() {
   if (S.phase == 'roll') return;
   const on = ['aim', 'card', 'shop', 'won', 'intro', 'path'].includes(S.phase);
   S.gs = gs;
+  logKeep();
   if (S.phase == 'aim' || S.phase == 'intro') S.tb = packTable();
   else delete S.tb;
   const v = on ? JSON.stringify(S) : S.phase == 'over' ? '-' : '';
@@ -227,7 +244,7 @@ const fitW = e => {
     w = Math.max(e.scrollWidth, e.children.length > 1 ? [...e.children].reduce((a, c) => a + c.scrollWidth, 8) : 0);
   if (w > e.clientWidth) e.style.fontSize = Math.max(11, Math.floor(((z * e.clientWidth) / w) * 2 - 0.6) / 2) + 'px';
 };
-const takeT = v => `<span>Забрать</span><b id="tv">${fmt(v)}</b>`;
+const takeT = v => `<span>${_t`Забрать`}</span><b id="tv">${fmt(v)}</b>`;
 function hud() {
   keepRun();
   const f = foe(),
@@ -237,34 +254,35 @@ function hud() {
   $('gb').style.width = Math.min(100, (S.score / f.t) * 100) + '%';
   $('rule').textContent =
     f.r ||
-    `${kingNow() || f.boss ? 'Босс' : 'Комната ' + (f.p + 1) + ' из 4'}. ${LAYS[S.lay] ? LAYS[S.lay][0] : 'Обычные правила'}.`;
+    `${kingNow() || f.boss ? _t('Босс') : _t`Комната ${f.p + 1} из 4`}. ${LAYS[S.lay] ? LAYS[S.lay][0] : _t('Обычные правила')}.`;
   if ($('pic').dataset.k != f.a) {
     $('pic').dataset.k = f.a;
     $('pic').innerHTML = face(f.a);
   }
   const m = maxS();
   $('shots').innerHTML = Array.from({ length: m }, (_, i) => `<i class="${i < S.shots ? '' : 'off'}"></i>`).join('');
-  $('shots').setAttribute('aria-label', 'Осталось ударов: ' + S.shots);
+  $('shots').setAttribute('aria-label', _t`Осталось ударов: ${S.shots}`);
   const t = $('take'),
     bank = !roll && S.pot > 0,
     hl = S.phase == 'aim' && bank ? held() : 0,
     enough = S.score + S.pot >= f.t;
   t.disabled = !(S.phase == 'aim' && bank) || hl > 0;
   t.innerHTML = hl
-    ? `<span>Ещё ${hl} ${pl(hl, 'удар', 'удара', 'ударов')}</span><b>${fmt(S.pot)}</b><em>Ставка: банк пока у Лиса</em>`
+    ? `<span>${_t`Ещё ${hl} ${pl(hl, 'удар', 'удара', 'ударов')}`}</span><b>${fmt(S.pot)}</b><em>${_t`Ставка: банк пока у Лиса`}</em>`
     : takeT(S.pot) +
-      `<em>${enough ? 'Хватит для победы!' : S.heat ? `или рискни: старт ×${startM()}${missQ() ? ', промах −' + missQ()[2] : ''}` : missQ() ? `промах сожжёт ${missQ()[1]}` : 'или бей дальше'}</em>`;
+      `<em>${enough ? _t('Хватит для победы!') : S.heat ? _t`или рискни: старт ×${startM()}${missQ() ? _t`, промах −${missQ()[2]}` : ''}` : missQ() ? _t`промах сожжёт ${missQ()[1]}` : _t('или бей дальше')}</em>`;
   t.classList.toggle('win', bank && enough && !hl);
   $('hud').className = roll ? 'go' : bank ? 'bank' : '';
   if (!roll)
     $('pot').textContent =
       (P.st.shots || 0) < 4 && S.phase == 'aim'
-        ? 'Тяни палец в любом месте экрана, не обязательно от шара.'
+        ? _t('Тяни палец в любом месте экрана, не обязательно от шара.')
         : brk
-          ? 'Разбой: энергии вдвое больше, трюки не считаются.'
+          ? _t('Разбой: энергии вдвое больше, трюки не считаются.')
           : order
-            ? 'Забей подсвеченный шар в подсвеченную лузу.'
-            : 'Прямого удара нет. Попробуй от борта!';
+            ? _t('Забей подсвеченный шар в подсвеченную лузу.')
+            : _t('Прямого удара нет. Попробуй от борта!');
+  coach();
   GR.say($('rule').textContent, note);
   shown = '';
   live();
@@ -435,8 +453,7 @@ let prT = 0,
   fl0 = 0;
 const PRESS = [3.4, 4.6, 6, 7.4, 9, 11];
 function pressStep(dt, l) {
-  const m = PACKS[pack].m;
-  if (m.press && S.phase == 'roll' && mult > 2 && !slo && $('ov').hidden) {
+  if (S.phase == 'roll' && mult > 2 && !slo && $('ov').hidden) {
     if (musOn()) {
       const q = [2, 3, 3, 4, 4, 6][l],
         b = beat(),
@@ -455,7 +472,7 @@ function pressStep(dt, l) {
           play('press', { g: (prN % 2 ? 0.26 : 0.34) + 0.03 * l, i: prN % 2, r: 1 + 0.025 * l, d: Math.max(0, d) });
         prN++;
       }
-      return void prStrike(l, m);
+      return void prStrike(l);
     }
     prT -= dt * PRESS[l];
     if (prT <= 0) {
@@ -463,10 +480,10 @@ function pressStep(dt, l) {
       play('press', { g: (prN % 2 ? 0.26 : 0.34) + 0.03 * l, i: prN++ % 2, r: 1 + 0.025 * l });
     }
   } else prT = prN = prQ = 0;
-  prStrike(l, m);
+  prStrike(l);
 }
-const prStrike = (l, m) => {
-  if (l && !fl0 && m.strike) play('strike', { g: 0.45 });
+const prStrike = l => {
+  if (l && !fl0) play('strike', { g: 0.45 });
   fl0 = l;
 };
 function fireStep(dt) {
@@ -505,7 +522,7 @@ function live() {
     const g = chips * mult,
       w = g + S.pot + S.score >= foe().t;
     $('hud').className = w ? 'go win' : 'go';
-    const h = `<small>${w ? 'Хватит!' : 'За удар'}<u>${S.pot ? 'в банке ' + fmt(S.pot) : w ? 'стол твой' : 'бьём'}</u></small><b>${fmt(g)}</b>`;
+    const h = `<small>${w ? _t('Хватит!') : _t('За удар')}<u>${S.pot ? _t`в банке ${fmt(S.pot)}` : w ? _t('стол твой') : _t('бьём')}</u></small><b>${fmt(g)}</b>`;
     if ($('pot').dataset.h !== h) {
       const p = $('pot');
       p.dataset.h = h;
@@ -515,7 +532,7 @@ function live() {
         over = () => l.offsetWidth + b.offsetWidth + 36 - p.clientWidth;
       if (over() > 0) {
         p.classList.add('tt');
-        if (S.pot) l.lastChild.textContent = 'банк ' + fmt(S.pot);
+        if (S.pot) l.lastChild.textContent = _t`банк ${fmt(S.pot)}`;
         const m = p.clientWidth - l.offsetWidth - 24;
         if (b.offsetWidth > m) b.style.fontSize = Math.max(14, Math.floor((30 * m) / b.offsetWidth)) + 'px';
       }

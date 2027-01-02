@@ -51,6 +51,7 @@ function showPull() {
   const p = $('pull');
   if (!aim || S.phase != 'aim') {
     p.hidden = true;
+    coach();
     return;
   }
   p.hidden = false;
@@ -58,6 +59,7 @@ function showPull() {
     dy = aim.cy - aim.y;
   p.style.transform = `translate(${aim.x}px,${aim.y}px)`;
   p.style.setProperty('--c', aim.on && pow > 0.8 ? OCH : PAP);
+  coach();
   const l = p.lastElementChild;
   l.style.width = Math.max(0, Math.hypot(dx, dy) - 22) + 'px';
   l.style.transform = `rotate(${Math.atan2(dy, dx)}rad) translate(22px,-50%)`;
@@ -149,6 +151,9 @@ function start() {
   } catch (e) {}
   if (d && d.deck && d.v == 3 && !['menu', 'over'].includes(d.phase)) {
     S = { ...fresh(), ...d };
+    // прошлый запуск сломался на этом ударе: возвращаем стол до удара и не повторяем его
+    if (store.get('luza.safe') == '1') delete S.sh;
+    store.set('luza.safe', '0');
     if (!S.ord || S.ord.length != 5) S.ord = newOrd();
     delete S.ev;
     delete S.nx;
@@ -160,15 +165,23 @@ function start() {
     S.deck = S.deck.filter(k => BALL[k]);
     S.offers = S.offers.filter(k => !k || item(k));
     if (Number.isInteger(S.gs)) gs = S.gs;
+    logLoad();
     const u = S.used,
       q = S.rush,
       kept = !!S.tb;
     if (kept) unpackTable(S.tb);
     else {
       // сохранение старой версии: положения шаров в нём нет
+      const g0 = gs;
       table();
       S.used = u;
       S.rush = q | 0;
+      // между столами шары нужны только для вида за окном: случайность и прошлый стол остаются как были
+      if (!['aim', 'intro'].includes(ph)) {
+        gs = g0;
+        for (const k of ['lay', 'fst', 'kb', 'tilt', 'eat', 'seen', 'safe', 'swept', 'hole']) if (k in d) S[k] = d[k];
+        store.set('luza.lay', (lastLay = S.lay));
+      }
     }
     hud();
     later = () => {
@@ -182,7 +195,7 @@ function start() {
       else if (kept) {
         const sh = S.sh;
         delete S.sh;
-        note = sh ? 'Доигрываем прерванный удар' : '';
+        note = sh ? _t('Доигрываем прерванный удар') : '';
         S.phase = 'aim';
         go();
         if (sh) shoot(sh.a, sh.p);
@@ -209,9 +222,19 @@ function start() {
       .catch(() => {});
 }
 const hot = window.claude && window.claude.hot;
-load(pack);
+const launch = () => {
+  try {
+    start();
+  } catch (e) {
+    return broke(e);
+  }
+  // тяжёлое качаем, когда главный экран уже на месте
+  loadSounds();
+  restPics();
+};
 pics().then(() => {
-  if (window.loadFailed) return; // один из файлов не скачался, на экране уже просьба обновить
-  if (hot && hot.ready) hot.ready(start);
-  else start();
+  if (window.loadFailed || window.frozen) return; // на экране уже просьба обновить
+  if (hot && hot.ready) hot.ready(launch);
+  else launch();
 });
+window.mainOk = true;

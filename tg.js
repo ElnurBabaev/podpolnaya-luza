@@ -16,12 +16,13 @@ const CLOUD = [
   'luza.best',
   'luza.run',
   'luza.gfx',
-  'luza.pack',
   'luza.mus',
   'luza.sens',
   'luza.vol',
   'luza.mute',
   'luza.old',
+  'luza.lang',
+  'luza.log',
   'luza.ts',
 ];
 const cloudKey = k => k.replace('.', '_'),
@@ -39,6 +40,25 @@ const cloudKey = k => k.replace('.', '_'),
       } catch (e) {}
     },
   };
+// Играет только последняя открытая вкладка: две сразу затирали бы друг другу монеты и вечер
+const TAB = Math.random().toString(36).slice(2);
+ls.set('luza.tab', TAB);
+window.notMine = () => {
+  const v = ls.get('luza.tab');
+  return !!v && v !== TAB;
+};
+const tabCheck = () => {
+  if (window.frozen || !notMine()) return;
+  window.frozen = true;
+  if (window.hush) hush(true);
+  document.getElementById('lock').hidden = false;
+  document.getElementById('here').onclick = () => location.reload();
+};
+addEventListener('storage', e => {
+  if (e.key === 'luza.tab') tabCheck();
+});
+addEventListener('pageshow', tabCheck);
+addEventListener('visibilitychange', tabCheck);
 const cloudOn = since('6.9') && !!TG.CloudStorage;
 const dirty = new Set();
 let cloudT = 0,
@@ -46,7 +66,7 @@ let cloudT = 0,
 function flush() {
   clearTimeout(cloudT);
   cloudT = 0;
-  if (!cloudOn || !cloudReady || !dirty.size) return;
+  if (!cloudOn || !cloudReady || !dirty.size || notMine()) return;
   ls.set('luza.ts', Date.now());
   dirty.add('luza.ts');
   for (const k of dirty) {
@@ -157,15 +177,15 @@ window.onSfx = (name, g) => {
   lastBuzz = t;
   tgTry(() => TG.HapticFeedback.impactOccurred(f));
 };
-window.buzzBtn = () =>
-  canBuzz ? `<button class="alt" id="bz">Вибрация: ${buzz ? 'включена' : 'выключена'}</button>` : '';
+const buzzT = () => (buzz ? _t('Вибрация: включена') : _t('Вибрация: выключена'));
+window.buzzBtn = () => (canBuzz ? `<button class="alt" id="bz">${buzzT()}</button>` : '');
 window.buzzWire = () => {
   const b = document.getElementById('bz');
   if (b)
     b.onclick = () => {
       buzz = !buzz;
       ls.set('luza.buzz', buzz ? '1' : '0');
-      b.textContent = 'Вибрация: ' + (buzz ? 'включена' : 'выключена');
+      b.textContent = buzzT();
       window.onSfx('boom', 1);
     };
 };
@@ -179,6 +199,8 @@ if (inTG) {
     tgTry(() => TG.setBackgroundColor('#f1e3c2'));
   }
   if (since('7.10')) tgTry(() => TG.setBottomBarColor('#f1e3c2'));
+  // стол вертикальный: держим экран так, если игру открыли не боком
+  if (since('8.0') && innerHeight > innerWidth) tgTry(() => TG.lockOrientation());
   document.documentElement.classList.add('tg');
   // позвать друзей: Telegram сам покажет выбор чата
   window.tgShare = t =>
@@ -214,55 +236,9 @@ addEventListener('visibilitychange', () => {
   if (document.hidden) flush();
 });
 addEventListener('pagehide', flush);
-// общий рейтинг: Google-таблица через Apps Script. Пока адреса нет, кнопки «Рейтинг» в игре тоже нет.
-// Результат присылает телефон игрока, поэтому сервер должен проверять подпись TG.initData и отсеивать невозможные числа
-const RATE_URL = window.RATE_TEST || '';
-if (RATE_URL)
-  window.RATE = (() => {
-    let sent = '';
-    const mine = () => {
-      let st = {};
-      try {
-        const p = JSON.parse(ls.get('luza.profile'));
-        if (p.era !== 3) return { r: 0, s: 0 };
-        st = p.st || {};
-      } catch (e) {
-        return { r: 0, s: 0 };
-      }
-      return { r: +ls.get('luza.best') || 0, s: Math.floor(st.s2 || 0) };
-    };
-    const ask = async h => {
-      if (!inTG || !TG.initData) throw Error('tg');
-      const m = mine(),
-        c = new AbortController(),
-        t = setTimeout(() => c.abort(), 20000);
-      try {
-        const a = await fetch(RATE_URL, {
-            method: 'POST',
-            body: JSON.stringify({ d: TG.initData, ...m, ...(h == null ? {} : { h }) }),
-            signal: c.signal,
-          }),
-          d = await a.json();
-        if (d.err) throw Error(d.err);
-        sent = m.r + ':' + m.s;
-        ls.set('luza.sent', sent);
-        return d;
-      } finally {
-        clearTimeout(t);
-      }
-    };
-    // в фоне отправляем, только если результат вырос
-    return {
-      load: ask,
-      push() {
-        const m = mine();
-        if (inTG && (m.r || m.s) && m.r + ':' + m.s != (sent || ls.get('luza.sent')))
-          ask().catch(e => console.warn('рейтинг', e.message));
-      },
-    };
-  })();
 // файлы игры, порядок важен: они делят общую область видимости, как раньше один game.js
 const FILES = [
+  'exact',
   'core',
   'art',
   'foes',
@@ -270,15 +246,20 @@ const FILES = [
   'profile',
   'orders',
   'cards',
+  'log',
   'layouts',
   'sound',
   'physics',
   'turn',
+  'coach',
   'screens',
+  'net',
+  'name',
   'draw',
   'menus',
   'main',
 ];
+if (LANG == 'en') FILES.unshift('en');
 const fileUrl = f => `js/${f}.js?v=${window.VER || ''}`;
 // пока ждём облако, файлы уже качаются
 for (const f of FILES) {
@@ -292,16 +273,39 @@ const loadFail = () => {
   if (window.loadFailed) return;
   window.loadFailed = true;
   const c = document.getElementById('card');
-  c.innerHTML =
-    '<h2 class="ctr">Не загрузилось</h2><p class="ctr">Проверь интернет и попробуй ещё раз.</p><button id="rl">Обновить</button>';
+  document.getElementById('ov').className = '';
+  c.innerHTML = `<h2 class="ctr">${_t('Не загрузилось')}</h2><p class="ctr">${_t('Проверь интернет и попробуй ещё раз. Не помогло — обнови браузер.')}</p><button id="rl">${_t('Обновить')}</button>`;
   document.getElementById('rl').onclick = () => location.reload();
 };
+// файл скачался, но браузер его не понял: без этого экран загрузки висел бы вечно
+addEventListener('error', e => {
+  if (!window.mainOk && /\/js\//.test(e.filename || '')) loadFail();
+});
+// полоса загрузки: каждый файл и портрет Розы двигают её вперёд
+let bootN = 0;
+window.bootStep = () => {
+  const b = document.getElementById('bb');
+  if (b) b.style.width = Math.min(100, (++bootN / (FILES.length + 1)) * 100) + '%';
+};
+setTimeout(() => {
+  const b = document.getElementById('bt');
+  if (b) b.textContent = _t('Интернет медленный. Ещё немного…');
+}, 8000);
 hydrate().then(() => {
-  if (window.RATE) RATE.push();
+  // язык мог приехать из облака вместе с остальными настройками
+  if (LANG != guessLang()) {
+    LANG = guessLang();
+    pageLang();
+    if (LANG == 'en') FILES.unshift('en');
+    else FILES.shift();
+  }
   for (const f of FILES) {
     const s = document.createElement('script');
     s.async = false;
     s.onerror = loadFail;
+    s.onload = () => {
+      bootStep();
+    };
     s.src = fileUrl(f);
     document.body.append(s);
   }

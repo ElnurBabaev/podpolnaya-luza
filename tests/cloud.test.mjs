@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 
-const src = readFileSync(new URL('../tg.js', import.meta.url), 'utf8');
+const src = ['lang', 'tg'].map(f => readFileSync(new URL(`../${f}.js`, import.meta.url), 'utf8')).join('\n');
 const prof = o => JSON.stringify({ era: 3, coins: 0, own: [], done: [], st: {}, ...o });
 
 // запускает tg.js с поддельным Telegram; late — облако отвечает уже после начала игры
@@ -15,10 +15,13 @@ function run({ local, cloud, late = false, err = null }) {
   const noop = () => {};
   const el = () => ({ dataset: {} });
   const ctx = {
+    navigator: { language: 'ru' },
     console,
     performance: { now: () => 0 },
     Date,
     location: {},
+    innerWidth: 390,
+    innerHeight: 844,
     localStorage: { getItem: k => ls.get(k) ?? null, setItem: (k, v) => ls.set(k, String(v)) },
     document: {
       createElement: el,

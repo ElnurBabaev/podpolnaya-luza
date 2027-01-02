@@ -4,6 +4,17 @@
 <meta name="description" content="FirePool: роуглайт-бильярд в подпольном баре: трюки, карты усиления и цепные реакции.">
 <meta name="theme-color" content="#f1e3c2">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- превью ссылки в чатах. Адрес нужен полный: при переезде на свой домен поменять в двух строках ниже -->
+<meta property="og:url" content="https://elnurbabaev.github.io/podpolnaya-luza/">
+<meta property="og:image" content="https://elnurbabaev.github.io/podpolnaya-luza/icons/preview.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="FirePool">
+<meta property="og:title" content="FirePool: бильярд с бомбами">
+<meta property="og:description" content="Забивай, собирай карты, взрывай стол. Десять столов за вечер, а в конце Дон Крысон.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:'Oswald';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/oswald-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Oswald';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/oswald-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
@@ -142,7 +153,6 @@ button.perk:active{background:var(--p2)}
 .ranks{list-style:none;margin:0;padding:0;display:grid}.ranks li{display:grid;grid-template-columns:minmax(34px,auto) 1fr auto;gap:0 9px;align-items:baseline;padding:7px 8px;border-bottom:2px solid var(--k)}.ranks i{font:700 21px/1 var(--hd);font-style:normal;grid-row:1/3;align-self:center}.ranks span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.ranks small{grid-column:2/4;color:var(--mut);font-size:13.5px}.ranks .me{background:var(--k);color:var(--p)}.ranks .me small{color:#d9c495}.ranks .gap{display:block;text-align:center}
 .prize{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center;border:3px solid var(--k);padding:10px;clip-path:var(--rough)}.prize canvas{width:72px;height:72px}
 /* настройки */
-.packs{display:grid;gap:8px}.pack{display:grid;gap:3px;text-align:left;background:none;color:var(--k);border:3px solid var(--k);font:400 14.5px/1.3 "PT Serif",serif;padding:9px 13px}.pack strong{font-size:18px}.pack.on{background:var(--k);color:var(--p)}
 label b{color:var(--rt);font-size:17px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:46px;margin:0;background:linear-gradient(var(--k),var(--k)) center/100% 5px no-repeat;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:var(--r);border:4px solid var(--k)}
@@ -153,6 +163,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .home .scene{position:relative;min-height:0}.home .scene>svg{position:absolute;left:50%;bottom:0;height:100%;min-width:100%;transform:translateX(-50%)}
 .home h1{position:absolute;left:0;right:0;top:10px;color:var(--p);text-align:center;font-weight:700}
 .home h1 span{display:flex;justify-content:center;align-items:center;font-size:calc(var(--t)*.35);line-height:.9}.home h1 svg{height:.83em;width:.83em;margin:0 .018em;flex:none}
+#card .lang{position:absolute;right:10px;bottom:20px;width:auto;min-height:44px;padding:0 12px;font-size:16px;z-index:1}
 /* внутри букв FIRE напечатан огонь */
 .home h1 em{display:block;width:max-content;margin:auto;font-style:normal;font-size:calc(var(--t)*.4);line-height:.88;letter-spacing:.045em;padding-left:.045em;background:var(--p) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 200%22 preserveAspectRatio=%22none%22%3E%3Cpath fill=%22%23efa32c%22 d=%22M0 200V104Q14 96 16 66Q34 88 30 118Q44 104 44 82Q66 112 60 140Q78 118 72 78Q92 58 90 24Q118 62 108 104Q122 96 124 78Q142 108 134 136Q152 124 150 96Q170 74 164 44Q194 78 184 122Q198 112 200 90Q218 118 212 142Q230 120 226 86Q246 62 242 30Q270 68 262 112Q276 104 278 84Q294 110 290 136Q308 118 304 88Q322 70 320 44Q346 80 340 122Q352 110 354 92Q370 112 368 134Q384 112 382 84Q396 96 400 112V200Z%22/%3E%3Cpath fill=%22%23e2621c%22 d=%22M0 200V150Q16 144 20 122Q36 146 32 168Q58 160 80 116Q100 140 98 166Q116 160 122 138Q138 160 138 176Q160 158 166 118Q186 142 184 172Q200 164 204 146Q218 164 218 178Q240 158 246 112Q266 142 262 170Q278 162 282 140Q296 160 296 176Q316 156 322 116Q342 144 338 172Q354 164 358 144Q372 158 374 174Q390 160 400 146V200Z%22/%3E%3C/svg%3E") 0 100%/100% 78% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .home .port{position:absolute;left:47%;transform:translateX(-50%);bottom:0;height:min(64%,calc(100% - var(--t)*.64));max-width:none}
@@ -172,17 +183,39 @@ html,body{overscroll-behavior:none;touch-action:manipulation}
 .tg #app{padding-top:calc(6px + var(--tg-content-safe-area-inset-top,0px));padding-bottom:calc(8px + var(--tg-safe-area-inset-bottom,0px))}
 .tg #ov{padding-bottom:calc(12px + var(--tg-safe-area-inset-bottom,0px))}
 .tg #ov.home{padding-bottom:0}.tg .home .panel{padding-bottom:calc(12px + var(--tg-safe-area-inset-bottom,0px))}
+/* ---------- загрузка ---------- */
+#ov.boot{background:var(--r)}#ov.boot #card{background:none;box-shadow:none;color:var(--p);text-align:center;justify-items:center;gap:14px}
+.boot strong{font-size:min(19vw,92px);line-height:.95;text-transform:uppercase;font-weight:700}.boot strong em{font-style:normal;color:var(--o)}.boot .bar{width:min(260px,70vw);height:16px;border-color:var(--p);margin:0}.boot .bar i{background:var(--p)}.boot span{font:500 17px/1.3 var(--hd)}
+/* ---------- урок первой партии ---------- */
+#coach{position:absolute;left:8px;right:8px;bottom:8px;z-index:2;pointer-events:none;display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center;min-height:68px;background:var(--p);border:3px solid var(--k);padding:5px 12px 5px 5px;font-size:15.5px;line-height:1.3}#coach[hidden]{display:none}
+#coach b{color:var(--rt);font-size:16.5px}#coach .who{width:54px;height:54px;background:var(--r);overflow:hidden;display:block}#coach .who img{width:100%;height:100%;object-fit:cover}
+#coach.bank{bottom:84px}#coach.bank::after{content:"";position:absolute;right:22%;top:100%;border:13px solid #0000;border-top-color:var(--k);border-bottom:0}#coach.more{bottom:84px}
+.hand{position:absolute;right:46%;bottom:260px;width:0;height:0}.hand u{position:absolute;width:46px;height:46px;margin:-23px;border-radius:50%;background:#f1e3c2cc;border:4px solid var(--k);animation:hand 2.2s ease-in-out infinite}
+@keyframes hand{0%{transform:none;opacity:0}14%{transform:none;opacity:1}62%,74%{transform:translate(88px,102px);opacity:1}86%,100%{transform:translate(88px,102px) scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hand u{transform:translate(88px,102px)}}
+.inp{width:100%;min-height:50px;font:600 20px var(--hd);border:3px solid var(--k);background:#fbf2dc;color:var(--k);padding:0 12px;border-radius:0;user-select:text;-webkit-user-select:text}.err{color:var(--r);font-weight:700;margin:0}.err:empty{display:none}.code{user-select:text;-webkit-user-select:text;white-space:nowrap}
+#rep{width:100%;font:12px/1.35 monospace;border:3px solid var(--k);background:#fbf2dc;color:var(--k);padding:8px;resize:none;user-select:text;-webkit-user-select:text}
+/* ---------- игра в другой вкладке ---------- */
+#lock{position:fixed;inset:0;z-index:21;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;background:var(--r);color:var(--p);text-align:center;font-size:17px}#lock[hidden]{display:none}#lock b{font-size:27px;line-height:1.15;font-weight:700}#lock button{min-width:220px}
+/* ---------- телефон боком ---------- */
+#turn{display:none}@media (orientation:landscape) and (max-height:480px) and (pointer:coarse){#turn{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:12px;background:var(--r);color:var(--p);text-align:center;font:600 24px/1.2 var(--hd)}#turn svg{width:84px;height:84px}}
 </style></head><body>
 <div id="app">
  <header id="foe"><span id="pic"></span><div><div class="t"><span id="who"></span><span id="goal"></span></div><div class="bar"><i id="gb"></i></div></div><button id="st" aria-label="Меню"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 5h22M2 13h22M2 21h22" stroke="currentColor" stroke-width="4"/></svg></button></header>
  <main id="tb"><canvas id="cv" tabindex="0" aria-label="Бильярдный стол. Стрелки влево и вправо меняют прицел, вверх и вниз силу, пробел — удар"></canvas><p class="sr" id="rule"></p><p class="sr">Очки <span id="ch">0</span>, множитель <span id="mu">×1</span></p></main>
+ <div id="coach" role="status" hidden></div>
  <footer id="hud"><div id="en"><span>энергия</span><div class="bar"><i id="eb"></i></div><span>удары</span><span id="shots" role="img"></span></div><div id="say"><div id="pot"></div><button id="take" disabled></button></div></footer>
 </div>
 <div id="pull" aria-hidden="true" hidden><i></i><i></i></div>
+<div id="turn" role="status"><svg viewBox="0 0 84 84" fill="none" stroke="#f1e3c2" stroke-width="5" aria-hidden="true"><rect x="28" y="12" width="30" height="54" rx="5" fill="#1b1512"/><path d="M14 30A34 34 0 0 0 24 70M24 70l-12-1M24 70l1-12"/></svg>Поверни телефон вертикально</div>
+<div id="lock" role="alert" hidden><b>Игра открыта в другой вкладке</b><span>Чтобы ничего не потерялось, здесь она остановлена.</span><button id="here">Играть здесь</button></div>
 <div id="toast" role="status" hidden></div>
 <div id="tip" role="tooltip" hidden></div>
-<div id="ov"><div id="card" role="dialog" aria-modal="true"></div></div>
+<div id="ov" class="boot"><div id="card" role="dialog" aria-modal="true"><strong><em>Fire</em><br>Pool</strong><div class="bar"><i id="bb"></i></div><span id="bt" role="status">Расставляем шары…</span></div></div>
+<script>window.API=""</script>
+<script>window.VER="b18b8dea"</script>
+<script src="report.js?v=b18b8dea"></script>
 <script src="telegram-web-app.js"></script>
-<script>window.VER="e5f8b90b"</script>
-<script src="tg.js?v=e5f8b90b"></script>
+<script src="lang.js?v=b18b8dea"></script>
+<script src="tg.js?v=b18b8dea"></script>
 </body></html>

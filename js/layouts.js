@@ -5,15 +5,16 @@ const spiral = (x, y, n, g = 24) => {
   for (let q = 1; o.length < n; q++)
     for (let i = 0; i < 6 * q && o.length < n; i++) {
       const t = (i / (6 * q)) * 6.283;
-      o.push([x + Math.cos(t) * g * q, y + Math.sin(t) * g * q]);
+      o.push([x + dcos(t) * g * q, y + dsin(t) * g * q]);
     }
   return o.slice(0, n);
 };
 const arc = (x, y, r, n, t0 = 0) =>
-  Array.from({ length: n }, (_, i) => [x + Math.cos(t0 + (i / n) * 6.283) * r, y + Math.sin(t0 + (i / n) * 6.283) * r]);
+  Array.from({ length: n }, (_, i) => [x + dcos(t0 + (i / n) * 6.283) * r, y + dsin(t0 + (i / n) * 6.283) * r]);
+const FIRST = [200, 230]; // биток в первой партии: близко к цели, чтобы первый удар почти всегда удавался
 const LAYS = {
   pock: [
-    'Шары у луз',
+    _t('Шары у луз'),
     n => {
       const o = [],
         P0 = shuf([
@@ -34,7 +35,7 @@ const LAYS = {
     },
   ],
   chain: [
-    'Цепочка',
+    _t('Цепочка'),
     n => {
       const o = [],
         f = gpick([-1, 1]),
@@ -42,13 +43,13 @@ const LAYS = {
       for (let i = 0; i < n; i++) {
         const row = (i / 11) | 0,
           t = (i % 11) / (Math.min(n, 11) - 1 || 1);
-        o.push([W / 2 + f * (t - 0.5) * 290, 150 + row * 46 + Math.sin(t * 6.283) * h]);
+        o.push([W / 2 + f * (t - 0.5) * 290, 150 + row * 46 + dsin(t * 6.283) * h]);
       }
       return o;
     },
   ],
   bomb: [
-    'Вокруг бомбы',
+    _t('Вокруг бомбы'),
     n => {
       const o = [[W / 2, 190]],
         t = grnd(0, 1);
@@ -59,7 +60,7 @@ const LAYS = {
     },
   ],
   piles: [
-    'Две кучки',
+    _t('Две кучки'),
     n => {
       const f = gpick([0, 1]),
         k = n >> 1;
@@ -67,7 +68,7 @@ const LAYS = {
     },
   ],
   stairs: [
-    'Лесенка',
+    _t('Лесенка'),
     n => {
       const f = gpick([-1, 1]);
       return Array.from({ length: n }, (_, i) => {
@@ -78,7 +79,7 @@ const LAYS = {
     },
   ],
   wall: [
-    'Стена с дырой',
+    _t('Стена с дырой'),
     n => {
       const g = gpick([1, 2, 3, 4, 5, 6, 7, 8]),
         o = [];
@@ -89,55 +90,55 @@ const LAYS = {
     },
   ],
   ring: [
-    'Подкова',
+    _t('Подкова'),
     n => {
       const k = Math.min(n, 13),
         f = grnd(-0.12, 0.12),
         o = Array.from({ length: k }, (_, i) => {
           const t = 2.36 + f + (i / (k - 1 || 1)) * 4.71;
-          return [W / 2 + Math.cos(t) * 112, 195 + Math.sin(t) * 112];
+          return [W / 2 + dcos(t) * 112, 195 + dsin(t) * 112];
         });
       if (n > k) o.push(...spiral(W / 2, 195, n - k));
       return o;
     },
   ],
   romb: [
-    'Ромб',
+    _t('Ромб'),
     n => {
       const m = Math.ceil(Math.sqrt(n)),
         g = m < 4 ? 56 : m < 5 ? 42 : 34,
         o = [];
       for (let i = 0; i < m; i++)
         for (let j = 0; j < m; j++) o.push([W / 2 + (i - j) * g * 0.76, 195 + (i + j - m + 1) * g * 0.76]);
-      o.sort((a, b) => Math.hypot(a[0] - W / 2, a[1] - 195) - Math.hypot(b[0] - W / 2, b[1] - 195));
+      o.sort((a, b) => dist(a[0] - W / 2, a[1] - 195) - dist(b[0] - W / 2, b[1] - 195));
       if (n == 7) return o.filter((_, i) => i != 1 && i != 4);
       return o.slice(m * m - n);
     },
   ],
   cross: [
-    'Крест',
+    _t('Крест'),
     n => {
       const o = [[W / 2, 195]],
         t = gpick([0, 0.785]);
       for (let q = 1; o.length < n && q < 4; q++)
         for (let i = 0; i < 4 && o.length < n; i++)
-          o.push([W / 2 + Math.cos(t + i * 1.571) * 44 * q, 195 + Math.sin(t + i * 1.571) * 44 * q]);
+          o.push([W / 2 + dcos(t + i * 1.571) * 44 * q, 195 + dsin(t + i * 1.571) * 44 * q]);
       for (let i = 0; o.length < n; i++)
         o.push([
-          W / 2 + Math.cos(t + 0.785 + i * 1.571) * (62 + (i >> 2) * 36),
-          195 + Math.sin(t + 0.785 + i * 1.571) * (62 + (i >> 2) * 36),
+          W / 2 + dcos(t + 0.785 + i * 1.571) * (62 + (i >> 2) * 36),
+          195 + dsin(t + 0.785 + i * 1.571) * (62 + (i >> 2) * 36),
         ]);
       return o;
     },
   ],
   snail: [
-    'Улитка',
+    _t('Улитка'),
     n => {
       const o = [];
       let t = grnd(0, 6.28),
         q = n < 10 ? 34 : 24;
       for (let i = 0; i < n; i++) {
-        o.push([W / 2 + Math.cos(t) * q, 190 + Math.sin(t) * q]);
+        o.push([W / 2 + dcos(t) * q, 190 + dsin(t) * q]);
         t += (n < 10 ? 46 : 33) / q;
         q += ((n < 10 ? 46 : 33) / q) * (n < 10 ? 13 : 7);
       }
@@ -145,20 +146,20 @@ const LAYS = {
     },
   ],
   rain: [
-    'Россыпь',
+    _t('Россыпь'),
     n => {
       const o = [];
       for (let i = 0; o.length < n && i < 4000; i++) {
         const x = grnd(36, W - 36),
           y = grnd(36, H - 190),
           m = i < 2000 ? 52 : 30;
-        if (o.every(q => Math.hypot(q[0] - x, q[1] - y) > m)) o.push([x, y]);
+        if (o.every(q => dist(q[0] - x, q[1] - y) > m)) o.push([x, y]);
       }
       return o;
     },
   ],
   pyr: [
-    'Пирамида',
+    _t('Пирамида'),
     n => {
       const o = [];
       for (let r = 0; o.length < n; r++)
@@ -167,26 +168,40 @@ const LAYS = {
       return o;
     },
   ],
+  // первая в жизни партия: первый шар висит у левой верхней лузы прямо напротив битка
+  first: [
+    _t('Первая партия'),
+    () => [
+      [29.5, 33.4],
+      [262, 96],
+      [300, 150],
+      [236, 168],
+      [310, 214],
+      [196, 110],
+      [318, 92],
+    ],
+  ],
 };
 function rack() {
   order = order2 = null;
   const c = cue();
   const names = Object.keys(LAYS).filter(
-    k => k != S.lay && !(S.fst && k == 'pyr') && (k != 'bomb' || S.deck.includes('bomb')),
+    k => k != 'first' && k != S.lay && !(S.fst && k == 'pyr') && (k != 'bomb' || S.deck.includes('bomb')),
   );
   for (let t = 0; t < 12; t++) {
-    S.lay = gpick(names);
-    const d = shuf([...S.deck]);
+    S.lay = S.tut == 1 && !S.used ? 'first' : gpick(names);
+    const d = S.lay == 'first' ? [...S.deck] : shuf([...S.deck]);
     if (S.lay == 'bomb') {
       d.splice(d.indexOf('bomb'), 1);
       d.unshift('bomb');
     }
+    if (c && S.lay == 'first') [c.x, c.y] = FIRST;
     balls = c ? [c] : [];
-    const fix = S.lay == 'pock' || S.lay == 'pyr',
-      mir = gpick([1, -1]),
+    const fix = S.lay == 'pock' || S.lay == 'pyr' || S.lay == 'first',
+      mir = S.lay == 'first' ? 1 : gpick([1, -1]),
       sx = fix ? 0 : grnd(-18, 18),
       sy = fix ? 0 : 14 + grnd(-26, 20),
-      j = S.lay == 'pyr' ? 0 : 2.5,
+      j = S.lay == 'pyr' || S.lay == 'first' ? 0 : 2.5,
       q0 = grnd(0, 7) | 0;
     LAYS[S.lay]
       [1](d.length)
